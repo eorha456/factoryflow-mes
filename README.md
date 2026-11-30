@@ -162,6 +162,23 @@ erDiagram
 | **품목 관리** | `/items` | 원재료/완제품 구분, 규격·단위·안전재고 설정, 활성/비활성 전환 및 검색·정렬 |
 | **거래처 관리** | `/partners` | 매입처/납품처/겸용 구분, 사업자번호·연락처·주소 관리 및 활성/비활성 전환 |
 
+### 주요 실행 화면
+
+#### ① 실시간 생산·재고 관제 대시보드 (`/`)
+이상 징후 경고 배너(일시정지 작업 · 안전재고 미만), 핵심 KPI 4종, 클릭 가능한 최근 7일 생산량·불량률 추이 차트 및 사이드바 실시간 알림 배지를 한눈에 확인할 수 있습니다.
+
+![실시간 생산·재고 관제 대시보드](docs/images/dashboard.png)
+
+#### ② 작업지시 관리 및 현장 상태 제어 (`/production`)
+신규 작업지시 등록과 함께 진행 중(`IN_PROGRESS`) · 일시정지(`PAUSED` 정지 사유·시각 강조) · 취소 상태를 한 화면에서 관리하고, 실적 등록 및 작업 재개·완료 처리를 수행합니다.
+
+![작업지시 관리 및 현장 상태 제어](docs/images/production-bom.png)
+
+#### ③ 재고 입출고 및 현재고 현황 (`/inventories`)
+입고·출고·실사조정 3개 탭과 함께 안전재고 미만 품목을 최상단에 경고 표시하고, 검색·필터 결과를 UTF-8 BOM CSV로 즉시 내려받을 수 있습니다.
+
+![재고 입출고 및 현재고 현황](docs/images/inventory.png)
+
 ---
 
 ## 6. 주요 REST API 명세
@@ -261,8 +278,9 @@ factoryflow/
 │  ├─ global/          # 공통 응답(ApiResponse), 예외 처리, 동적 CORS, BaseTimeEntity, Health API
 │  └─ domain/          # item, partner, bom, inventory, production, dashboard (계층 분리)
 ├─ src/test/           # 단위·슬라이스·통합 테스트 (17 스위트 / 55건)
-├─ frontend/           # React(Vite) SPA (6개 화면 + 공통 UI 컴포넌트 + vercel.json)
+├─ frontend/           # React(Vite) SPA (6개 화면 + 도메인별 컴포넌트 + 모듈 CSS + vercel.json)
 ├─ docs/
+│  ├─ images/                   # README 주요 실행 화면 스크린샷 (3장)
 │  ├─ project-overview.md       # 프로젝트 개요 및 아키텍처
 │  ├─ requirements.md           # 기능·비기능 요구사항 명세
 │  ├─ development-roadmap.md    # Phase 1~6 개발 로드맵
