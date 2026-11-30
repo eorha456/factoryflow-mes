@@ -1,0 +1,365 @@
+/* Anomaly Banner */
+.anomaly-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  border-radius: var(--radius);
+  background: #fef2f2;
+  border: 1.5px solid #fca5a5;
+  color: #991b1b;
+}
+
+.anomaly-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.anomaly-banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+
+.kpi-tone-primary {
+  border-left-color: var(--primary);
+}
+
+.kpi-tone-success {
+  border-left-color: var(--success);
+}
+
+.kpi-tone-warning {
+  border-left-color: var(--warning);
+  background-color: #fffdf5;
+}
+
+.kpi-tone-danger {
+  border-left-color: var(--danger-solid);
+  background-color: #fff8f8;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-label {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+  color: var(--neutral);
+}
+
+.kpi-icon-primary {
+  background: var(--info-bg);
+  color: var(--primary);
+}
+
+.kpi-icon-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.kpi-icon-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.kpi-icon-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.kpi-value {
+  font-size: var(--font-kpi);
+  font-weight: 800;
+  margin-top: 8px;
+  color: var(--text);
+}
+
+.kpi-value.danger {
+  color: var(--danger);
+}
+
+.kpi-value.primary {
+  color: var(--primary);
+}
+
+.kpi-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* Dashboard Panels & Tables */
+.dashboard-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.dashboard-table-wrap {
+  overflow-x: visible;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+  vertical-align: middle;
+}
+
+.dashboard-table th.col-nowrap,
+.dashboard-table td.col-nowrap {
+  white-space: nowrap;
+}
+
+.dashboard-table td.col-wrap {
+  white-space: normal;
+  word-break: keep-all;
+  line-height: 1.45;
+}
+
+.dashboard-table .col-progress {
+  width: 160px;
+}
+
+.cell-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.pause-meta-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pause-reason-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #b45309;
+  line-height: 1.4;
+}
+
+/* 7-Day Production Trend Chart */
+.chart-subtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.chart-legend-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legend-dot.good {
+  background-color: #16a34a;
+}
+
+.legend-dot.defect {
+  background-color: #ef4444;
+}
+
+.chart-summary-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.trend-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.trend-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  font-family: inherit;
+  color: var(--text);
+}
+
+.trend-col:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  transform: translateY(-2px);
+}
+
+.trend-col.active {
+  border-color: var(--primary);
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+}
+
+.trend-top-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+  min-height: 40px;
+}
+
+.trend-total-num {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.trend-rate-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.trend-rate-pill.normal {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.trend-rate-pill.danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.trend-rate-pill.empty {
+  background: #e2e8f0;
+  color: #64748b;
+}
+
+.trend-bar-track {
+  width: 100%;
+  max-width: 46px;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 3px;
+}
+
+.trend-bar-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 6px;
+  overflow: hidden;
+  min-height: 8px;
+}
+
+.trend-bar-defect {
+  width: 100%;
+  background: #ef4444;
+  flex-shrink: 0;
+}
+
+.trend-bar-good {
+  width: 100%;
+  background: #16a34a;
+  flex: 1;
+}
+
+.trend-bar-zero {
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: #cbd5e1;
+}
+
+.trend-date-label {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.trend-sub-qty {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .trend-chart-grid {
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-table-wrap {
+    overflow-x: auto;
+  }
+}
