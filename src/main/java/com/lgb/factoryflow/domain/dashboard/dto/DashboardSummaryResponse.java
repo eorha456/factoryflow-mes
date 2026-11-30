@@ -29,4 +29,5 @@ public class DashboardSummaryResponse {
     private final List<InventoryResponse> belowSafetyStockItems;
     private final List<WorkOrderResponse> inProgressWorkOrders;
     private final List<WorkOrderResponse> pausedWorkOrders;
+    private final List<DailyProductionTrendResponse> weeklyTrend;
 }

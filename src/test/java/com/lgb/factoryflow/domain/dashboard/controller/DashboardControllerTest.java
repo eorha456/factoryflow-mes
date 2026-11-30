@@ -1,5 +1,6 @@
 package com.lgb.factoryflow.domain.dashboard.controller;
 
+import com.lgb.factoryflow.domain.dashboard.dto.DailyProductionTrendResponse;
 import com.lgb.factoryflow.domain.dashboard.dto.DashboardSummaryResponse;
 import com.lgb.factoryflow.domain.dashboard.service.DashboardService;
 import com.lgb.factoryflow.domain.inventory.dto.InventoryResponse;
@@ -68,6 +69,16 @@ class DashboardControllerTest {
                                 .progressRate(50.0)
                                 .build()
                 ))
+                .weeklyTrend(List.of(
+                        DailyProductionTrendResponse.builder()
+                                .date(LocalDate.of(2026, 11, 27))
+                                .resultCount(3)
+                                .goodQuantity(190)
+                                .defectQuantity(10)
+                                .totalQuantity(200)
+                                .defectRate(5.0)
+                                .build()
+                ))
                 .build();
 
         given(dashboardService.getSummary(null)).willReturn(response);
@@ -85,7 +96,9 @@ class DashboardControllerTest {
                 .andExpect(jsonPath("$.data.todayDefectRate").value(5.0))
                 .andExpect(jsonPath("$.data.belowSafetyStockCount").value(1))
                 .andExpect(jsonPath("$.data.belowSafetyStockItems[0].itemCode").value("RAW-001"))
-                .andExpect(jsonPath("$.data.inProgressWorkOrders[0].orderNumber").value("WO-20261127-001"));
+                .andExpect(jsonPath("$.data.inProgressWorkOrders[0].orderNumber").value("WO-20261127-001"))
+                .andExpect(jsonPath("$.data.weeklyTrend[0].date").value("2026-11-27"))
+                .andExpect(jsonPath("$.data.weeklyTrend[0].totalQuantity").value(200));
     }
 
     @Test

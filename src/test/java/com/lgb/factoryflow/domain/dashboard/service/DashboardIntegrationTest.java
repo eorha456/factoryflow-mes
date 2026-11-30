@@ -138,5 +138,10 @@ class DashboardIntegrationTest {
         assertThat(after.getBelowSafetyStockItems())
                 .anyMatch(inv -> inv.getItemCode().equals("DS-LOW-" + suffix))
                 .noneMatch(inv -> inv.getItemCode().equals("DS-INACTIVE-" + suffix));
+
+        assertThat(after.getWeeklyTrend()).hasSize(7);
+        assertThat(after.getWeeklyTrend().get(6).getDate()).isEqualTo(today);
+        assertThat(after.getWeeklyTrend().get(6).getGoodQuantity()).isEqualTo(after.getTodayGoodQuantity());
+        assertThat(after.getWeeklyTrend().get(6).getDefectQuantity()).isEqualTo(after.getTodayDefectQuantity());
     }
 }
