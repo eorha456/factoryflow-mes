@@ -12,6 +12,7 @@ import {
   IconWarehouse,
 } from '../components/ui/Icons';
 import KpiCard from '../components/ui/KpiCard';
+import WeeklyProductionChart from '../components/ui/WeeklyProductionChart';
 import { useToast } from '../context/ToastContext';
 import { formatDateTime, formatNumber, formatTimeOnly, getTodayIso } from '../utils/format';
 
@@ -174,6 +175,12 @@ export default function DashboardPage() {
               icon={<IconWarehouse size={18} />}
             />
           </section>
+
+          <WeeklyProductionChart
+            trend={summary.weeklyTrend || []}
+            selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
+          />
 
           <section className="dashboard-panels">
             <div className="card">

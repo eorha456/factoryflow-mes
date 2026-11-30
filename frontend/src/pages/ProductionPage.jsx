@@ -3,10 +3,11 @@ import { bomApi, inventoryApi, itemApi, productionApi } from '../api/endpoints';
 import StatusBadge, { workOrderStatusVariant } from '../components/StatusBadge';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
-import { IconAlert, IconCheckCircle, IconPause, IconPlay, IconRefresh } from '../components/ui/Icons';
+import { IconAlert, IconCheckCircle, IconDownload, IconPause, IconPlay, IconRefresh } from '../components/ui/Icons';
 import PauseWorkOrderModal from '../components/ui/PauseWorkOrderModal';
 import SearchSortBar from '../components/ui/SearchSortBar';
 import { useToast } from '../context/ToastContext';
+import { downloadCsv } from '../utils/csv';
 import {
   formatDateTime,
   formatNumber,
@@ -857,6 +858,42 @@ export default function ProductionPage() {
               />
               날짜별 분류 보기
             </label>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={filteredResults.length === 0}
+              onClick={() => {
+                downloadCsv({
+                  filename: `factoryflow-production-results-${getTodayIso()}.csv`,
+                  headers: [
+                    '등록일시',
+                    '작업지시번호',
+                    '품목코드',
+                    '완제품명',
+                    '양품수량',
+                    '불량수량',
+                    '총생산량',
+                    '작업자',
+                    '비고',
+                  ],
+                  rows: filteredResults.map((r) => [
+                    formatDateTime(r.createdAt),
+                    r.workOrderNumber,
+                    r.itemCode,
+                    r.itemName,
+                    r.goodQuantity,
+                    r.defectQuantity,
+                    r.totalQuantity,
+                    r.workerName || '',
+                    r.remark || '',
+                  ]),
+                });
+                toast.success(`생산실적 ${filteredResults.length}건을 CSV로 다운로드했습니다.`);
+              }}
+            >
+              <IconDownload size={14} />
+              <span>CSV 다운로드</span>
+            </button>
           </SearchSortBar>
         </div>
 

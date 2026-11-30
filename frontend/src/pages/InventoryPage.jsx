@@ -3,10 +3,18 @@ import { inventoryApi, itemApi, partnerApi } from '../api/endpoints';
 import StatusBadge, { transactionTypeVariant } from '../components/StatusBadge';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
-import { IconRefresh } from '../components/ui/Icons';
+import { IconDownload, IconRefresh, IconSearch } from '../components/ui/Icons';
 import SearchSortBar from '../components/ui/SearchSortBar';
 import { useToast } from '../context/ToastContext';
-import { formatDateTime, formatNumber, notifyDataChanged } from '../utils/format';
+import { downloadCsv } from '../utils/csv';
+import {
+  formatDateTime,
+  formatNumber,
+  getDaysAgoIso,
+  getTodayIso,
+  notifyDataChanged,
+  toLocalDateKey,
+} from '../utils/format';
 
 const SORT_OPTIONS = [
   { value: 'shortageFirst', label: '정렬: 안전재고 부족 우선' },
@@ -30,6 +38,9 @@ export default function InventoryPage() {
 
   const [historyItemId, setHistoryItemId] = useState('');
   const [historyTxType, setHistoryTxType] = useState('');
+  const [historyPeriod, setHistoryPeriod] = useState('all');
+  const [historyCustomDate, setHistoryCustomDate] = useState(getTodayIso());
+  const [historySearch, setHistorySearch] = useState('');
 
   const [txForm, setTxForm] = useState({
     itemId: '',
@@ -38,6 +49,7 @@ export default function InventoryPage() {
     targetQuantity: '',
     remark: '',
   });
+  const [pendingOutbound, setPendingOutbound] = useState(null);
   const [pendingAdjust, setPendingAdjust] = useState(null);
 
   const [loading, setLoading] = useState(true);
@@ -126,6 +138,41 @@ export default function InventoryPage() {
     return list;
   }, [inventories, search, sortBy]);
 
+  const filteredHistories = useMemo(() => {
+    const todayKey = getTodayIso();
+    const weekStartKey = getDaysAgoIso(6);
+    const keyword = historySearch.trim().toLowerCase();
+
+    return histories.filter((h) => {
+      const dateKey = toLocalDateKey(h.createdAt);
+      if (historyPeriod === 'today' && dateKey !== todayKey) return false;
+      if (historyPeriod === 'week' && (dateKey < weekStartKey || dateKey > todayKey)) return false;
+      if (historyPeriod === 'custom' && historyCustomDate && dateKey !== historyCustomDate) {
+        return false;
+      }
+      if (!keyword) return true;
+      return (
+        (h.itemCode && h.itemCode.toLowerCase().includes(keyword)) ||
+        (h.itemName && h.itemName.toLowerCase().includes(keyword)) ||
+        (h.partnerName && h.partnerName.toLowerCase().includes(keyword)) ||
+        (h.remark && h.remark.toLowerCase().includes(keyword))
+      );
+    });
+  }, [histories, historyPeriod, historyCustomDate, historySearch]);
+
+  const historySummary = useMemo(() => {
+    let totalIncrease = 0;
+    let totalDecrease = 0;
+    filteredHistories.forEach((h) => {
+      if (h.changeQuantity >= 0) {
+        totalIncrease += h.changeQuantity;
+      } else {
+        totalDecrease += Math.abs(h.changeQuantity);
+      }
+    });
+    return { totalIncrease, totalDecrease };
+  }, [filteredHistories]);
+
   function handleChange(e) {
     const { name, value } = e.target;
     setTxForm((prev) => ({ ...prev, [name]: value }));
@@ -144,6 +191,31 @@ export default function InventoryPage() {
       setTxForm((prev) => ({
         ...prev,
         targetQuantity: '',
+        remark: '',
+      }));
+      await Promise.all([loadInventories(), loadHistories()]);
+      notifyDataChanged();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function executeOutbound(outboundData) {
+    setSubmitting(true);
+    try {
+      const res = await inventoryApi.outbound({
+        itemId: outboundData.itemId,
+        partnerId: outboundData.partnerId,
+        quantity: outboundData.quantity,
+        remark: outboundData.remark,
+      });
+      toast.success(res.message || '재고 출고가 완료되었습니다.');
+      setPendingOutbound(null);
+      setTxForm((prev) => ({
+        ...prev,
+        quantity: '',
         remark: '',
       }));
       await Promise.all([loadInventories(), loadHistories()]);
@@ -176,26 +248,44 @@ export default function InventoryPage() {
       return;
     }
 
+    if (activeTab === 'outbound') {
+      const itemId = Number(txForm.itemId);
+      const partnerId = txForm.partnerId ? Number(txForm.partnerId) : null;
+      const quantity = Number(txForm.quantity);
+      const item = activeItems.find((i) => i.id === itemId);
+      const partner = partnerId ? activePartners.find((p) => p.id === partnerId) : null;
+      const currentInv = inventories.find((inv) => inv.itemId === itemId);
+      const currentQty = currentInv ? currentInv.quantity : null;
+      const safetyStock = item ? item.safetyStock : 0;
+      const remainingAfter = currentQty !== null ? currentQty - quantity : null;
+      setPendingOutbound({
+        itemId,
+        partnerId,
+        itemLabel: item ? `[${item.itemCode}] ${item.itemName}` : `품목 #${itemId}`,
+        partnerName: partner ? partner.partnerName : '',
+        unit: item ? item.unit : '',
+        quantity,
+        currentQty,
+        remainingAfter,
+        safetyStock,
+        willShortage: remainingAfter !== null && remainingAfter < 0,
+        willFallBelowSafety:
+          remainingAfter !== null && remainingAfter >= 0 && remainingAfter < safetyStock,
+        remark: txForm.remark.trim(),
+      });
+      return;
+    }
+
     setSubmitting(true);
     try {
-      let res;
-      if (activeTab === 'inbound') {
-        res = await inventoryApi.inbound({
-          itemId: Number(txForm.itemId),
-          partnerId: txForm.partnerId ? Number(txForm.partnerId) : null,
-          quantity: Number(txForm.quantity),
-          remark: txForm.remark,
-        });
-      } else {
-        res = await inventoryApi.outbound({
-          itemId: Number(txForm.itemId),
-          partnerId: txForm.partnerId ? Number(txForm.partnerId) : null,
-          quantity: Number(txForm.quantity),
-          remark: txForm.remark,
-        });
-      }
+      const res = await inventoryApi.inbound({
+        itemId: Number(txForm.itemId),
+        partnerId: txForm.partnerId ? Number(txForm.partnerId) : null,
+        quantity: Number(txForm.quantity),
+        remark: txForm.remark,
+      });
 
-      toast.success(res.message || '재고 처리가 완료되었습니다.');
+      toast.success(res.message || '재고 입고가 완료되었습니다.');
       setTxForm((prev) => ({
         ...prev,
         quantity: '',
@@ -373,6 +463,42 @@ export default function InventoryPage() {
             <button
               type="button"
               className="btn btn-secondary btn-sm"
+              disabled={filteredInventories.length === 0}
+              onClick={() => {
+                downloadCsv({
+                  filename: `factoryflow-inventories-${getTodayIso()}.csv`,
+                  headers: [
+                    '품목코드',
+                    '품목명',
+                    '구분',
+                    '규격',
+                    '현재고',
+                    '안전재고',
+                    '단위',
+                    '재고상태',
+                    '최근변동',
+                  ],
+                  rows: filteredInventories.map((inv) => [
+                    inv.itemCode,
+                    inv.itemName,
+                    inv.itemTypeDescription,
+                    inv.spec || '',
+                    inv.quantity,
+                    inv.safetyStock,
+                    inv.unit,
+                    !inv.active ? '비활성' : inv.belowSafetyStock ? '안전재고 미만' : '정상',
+                    formatDateTime(inv.updatedAt),
+                  ]),
+                });
+                toast.success(`현재고 현황 ${filteredInventories.length}건을 CSV로 다운로드했습니다.`);
+              }}
+            >
+              <IconDownload size={14} />
+              <span>CSV 다운로드</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
               onClick={loadAll}
               disabled={loading}
             >
@@ -453,8 +579,24 @@ export default function InventoryPage() {
 
       <div className="card">
         <div className="card-header">
-          <h3 className="card-title">재고 수불 이력 ({histories.length}건)</h3>
+          <h3 className="card-title">
+            재고 수불 이력 ({filteredHistories.length}
+            {filteredHistories.length !== histories.length ? ` / 전체 ${histories.length}` : ''}건)
+          </h3>
           <div className="filter-bar">
+            <div className="search-input-wrap">
+              <span className="search-icon">
+                <IconSearch size={15} />
+              </span>
+              <input
+                type="search"
+                className="search-input"
+                value={historySearch}
+                onChange={(e) => setHistorySearch(e.target.value)}
+                placeholder="품목·거래처·비고 검색"
+                aria-label="재고 수불 이력 검색"
+              />
+            </div>
             <select value={historyItemId} onChange={(e) => setHistoryItemId(e.target.value)}>
               <option value="">전체 품목</option>
               {activeItems.map((item) => (
@@ -471,11 +613,105 @@ export default function InventoryPage() {
               <option value="PRODUCTION_OUT">생산 투입</option>
               <option value="ADJUST">재고 조정</option>
             </select>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={filteredHistories.length === 0}
+              onClick={() => {
+                downloadCsv({
+                  filename: `factoryflow-inventory-histories-${getTodayIso()}.csv`,
+                  headers: [
+                    '일시',
+                    '유형',
+                    '품목코드',
+                    '품목명',
+                    '거래처',
+                    '변동전',
+                    '변동량',
+                    '변동후',
+                    '단위',
+                    '비고',
+                  ],
+                  rows: filteredHistories.map((h) => [
+                    formatDateTime(h.createdAt),
+                    h.transactionTypeDescription,
+                    h.itemCode,
+                    h.itemName,
+                    h.partnerName || '',
+                    h.beforeQuantity,
+                    h.changeQuantity,
+                    h.afterQuantity,
+                    h.unit,
+                    h.remark || '',
+                  ]),
+                });
+                toast.success(`재고 수불 이력 ${filteredHistories.length}건을 CSV로 다운로드했습니다.`);
+              }}
+            >
+              <IconDownload size={14} />
+              <span>CSV 다운로드</span>
+            </button>
           </div>
         </div>
 
-        {histories.length === 0 ? (
-          <EmptyState message="수불 이력이 없습니다." />
+        <div className="result-toolbar">
+          <div className="filter-bar">
+            <div className="tabs" style={{ marginBottom: 0 }}>
+              <button
+                type="button"
+                className={`tab-btn ${historyPeriod === 'all' ? 'active' : ''}`}
+                onClick={() => setHistoryPeriod('all')}
+              >
+                전체 기간
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${historyPeriod === 'today' ? 'active' : ''}`}
+                onClick={() => setHistoryPeriod('today')}
+              >
+                오늘
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${historyPeriod === 'week' ? 'active' : ''}`}
+                onClick={() => setHistoryPeriod('week')}
+              >
+                최근 7일
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${historyPeriod === 'custom' ? 'active' : ''}`}
+                onClick={() => setHistoryPeriod('custom')}
+              >
+                날짜 지정
+              </button>
+            </div>
+
+            {historyPeriod === 'custom' && (
+              <input
+                type="date"
+                aria-label="조회할 수불 이력 날짜"
+                value={historyCustomDate}
+                onChange={(e) => setHistoryCustomDate(e.target.value)}
+              />
+            )}
+          </div>
+
+          <div className="result-summary-strip">
+            <span>
+              조회 건수: <strong>{formatNumber(filteredHistories.length)}건</strong>
+            </span>
+            <span style={{ color: '#15803d' }}>
+              증가 합계: <strong>+{formatNumber(historySummary.totalIncrease)}</strong>
+            </span>
+            <span style={{ color: '#b91c1c' }}>
+              차감 합계: <strong>-{formatNumber(historySummary.totalDecrease)}</strong>
+            </span>
+          </div>
+        </div>
+
+        {filteredHistories.length === 0 ? (
+          <EmptyState message="조건에 해당하는 수불 이력이 없습니다." />
         ) : (
           <div className="table-wrap">
             <table>
@@ -492,7 +728,7 @@ export default function InventoryPage() {
                 </tr>
               </thead>
               <tbody>
-                {histories.map((h) => (
+                {filteredHistories.map((h) => (
                   <tr key={h.id}>
                     <td>{formatDateTime(h.createdAt)}</td>
                     <td>
@@ -526,6 +762,53 @@ export default function InventoryPage() {
           </div>
         )}
       </div>
+
+      {/* 재고 출고 확인 모달 */}
+      <ConfirmModal
+        open={Boolean(pendingOutbound)}
+        title="재고 출고 확인"
+        message="아래 내용으로 재고를 출고(차감)하시겠습니까?"
+        details={
+          pendingOutbound
+            ? [
+                `대상 품목: ${pendingOutbound.itemLabel}`,
+                ...(pendingOutbound.partnerName
+                  ? [`납품/출고 거래처: ${pendingOutbound.partnerName}`]
+                  : []),
+                `출고 수량: -${formatNumber(pendingOutbound.quantity)} ${pendingOutbound.unit}`,
+                ...(pendingOutbound.currentQty !== null
+                  ? [
+                      `예상 재고 변화: 현재고 ${formatNumber(pendingOutbound.currentQty)} ${
+                        pendingOutbound.unit
+                      } → 출고 후 ${formatNumber(pendingOutbound.remainingAfter)} ${
+                        pendingOutbound.unit
+                      }`,
+                    ]
+                  : []),
+                ...(pendingOutbound.willShortage
+                  ? ['주의: 현재고보다 출고 수량이 많아 서버에서 재고 부족 오류가 발생합니다.']
+                  : []),
+                ...(pendingOutbound.willFallBelowSafety
+                  ? [
+                      `주의: 출고 후 잔여 재고가 안전재고(${formatNumber(
+                        pendingOutbound.safetyStock
+                      )} ${pendingOutbound.unit}) 미만으로 내려갑니다.`,
+                    ]
+                  : []),
+                ...(pendingOutbound.remark ? [`비고: ${pendingOutbound.remark}`] : []),
+              ]
+            : []
+        }
+        confirmLabel="출고 실행"
+        tone={
+          pendingOutbound?.willShortage || pendingOutbound?.willFallBelowSafety
+            ? 'danger'
+            : 'warning'
+        }
+        loading={submitting}
+        onConfirm={() => pendingOutbound && executeOutbound(pendingOutbound)}
+        onCancel={() => setPendingOutbound(null)}
+      />
 
       <ConfirmModal
         open={Boolean(pendingAdjust)}
