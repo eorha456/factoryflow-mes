@@ -280,6 +280,7 @@ factoryflow/
 ├─ src/test/           # 단위·슬라이스·통합 테스트 (17 스위트 / 55건)
 ├─ frontend/           # React(Vite) SPA (6개 화면 + 도메인별 컴포넌트 + 모듈 CSS + vercel.json)
 ├─ docs/
+│  ├─ final-guide.md            # 프로젝트 구조·시연·대상별 설명 최종 종합 가이드
 │  ├─ images/                   # README 주요 실행 화면 스크린샷 (3장)
 │  ├─ project-overview.md       # 프로젝트 개요 및 아키텍처
 │  ├─ requirements.md           # 기능·비기능 요구사항 명세
