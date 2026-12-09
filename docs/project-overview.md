@@ -25,7 +25,7 @@
        │  HTTP / JSON (개발 시 localhost:5173)
        ▼
 [Frontend: React + Vite (frontend/)]
-       │  REST API 호출 (fetch / axios -> localhost:8080/api/*)
+       │  REST API 호출 (fetch -> localhost:8080/api/*)
        ▼
 [Backend: Spring Boot 4.2 + Java 25 (루트)]
        │  Spring Data JPA (Hibernate)
