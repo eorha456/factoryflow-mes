@@ -63,8 +63,8 @@
   - [x] 클라우드 배포 패키징 (`Dockerfile` 512MB RAM 최적화, `.dockerignore`, `frontend/vercel.json`, `frontend/.env.example`)
   - [x] Spring Security 7 기반 Stateless JWT 인증 및 `ADMIN` / `WORKER` 권한 분리(RBAC) 구현 및 자동화 테스트
   - [x] 프론트엔드 로그인 화면, 역할별 UI 제어 및 무료 서버 콜드 스타트 안내 UX 구현
-  - [x] `docs/deployment-guide.md` 최신화 (TiDB Cloud Starter + Render Free + Vercel 기준)
-  - [ ] 트랙 A 실배포 및 공개 URL E2E 동작 확인 (TiDB Cloud → Render → Vercel)
+  - [x] `docs/deployment-guide.md` 최신화 (Render Static Site + Render Free Docker + TiDB Cloud Starter 기준)
+  - [x] 트랙 A 실배포 및 공개 URL E2E 동작 확인 (`https://factoryflow-web.onrender.com`)
 - **Phase 6-2 (추후 목표): 트랙 B 24시간 무중단 운영 전환 (`Oracle Cloud Always Free`)**
   - [ ] OCI Always Free ARM VM(최대 4 OCPU / 24GB RAM) + Docker Compose(Spring Boot + MySQL 8.0 + HTTPS) 구성 및 무중단 이전
   - [ ] 관리자용 사용자 계정 관리(계정 추가·비밀번호 변경·비활성화) 화면 확장
