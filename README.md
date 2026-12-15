@@ -9,6 +9,7 @@
 ![MySQL 8.0](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security-7_JWT_RBAC-6DB33F?logo=springsecurity&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-64_Passed-2EA44F)
+[![CI](https://github.com/eorha456-bot/factoryflow-mes/actions/workflows/ci.yml/badge.svg)](https://github.com/eorha456-bot/factoryflow-mes/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-factoryflow--web.onrender.com-2563EB?logo=render&logoColor=white)](https://factoryflow-web.onrender.com)
 
 ### 🚀 실시간 체험 (Live Demo)
