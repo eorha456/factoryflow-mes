@@ -7,7 +7,20 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![MySQL 8.0](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-55_Passed-2EA44F)
+![Spring Security](https://img.shields.io/badge/Spring_Security-7_JWT_RBAC-6DB33F?logo=springsecurity&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-64_Passed-2EA44F)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-factoryflow--web.onrender.com-2563EB?logo=render&logoColor=white)](https://factoryflow-web.onrender.com)
+
+### 🚀 실시간 체험 (Live Demo)
+
+- **서비스 URL**: **https://factoryflow-web.onrender.com**
+- **배포 구성**: Render Static Site (프론트) + Render Free Docker (백엔드) + TiDB Cloud Starter (MySQL 8.0 호환)
+- **안내**: 무료 클라우드 절전 정책상 15분 이상 미사용 후 **최초 접속 시 30~50초** 정도 서버 기동 대기가 발생할 수 있습니다.
+
+| 구분 | 아이디 | 비밀번호 | 권한 범위 |
+| --- | :---: | :---: | --- |
+| **생산 관리자 (`ADMIN`)** | `admin` | `admin1234` | 기준정보(품목·거래처·BOM)·작업지시 발행·재고 실사조정 포함 **전체 기능** |
+| **현장 작업자 (`WORKER`)** | `worker` | `worker1234` | 대시보드·조회 전체 + 작업 시작/일시정지/재개/실적 등록 + 자재 입출고 *(로그인 화면 원클릭 입력 지원)* |
 
 ---
 
@@ -27,11 +40,11 @@
 
 | 영역 | 기술 | 선정 이유 |
 | --- | --- | --- |
-| **Backend** | Java 25 (Temurin LTS), Spring Boot 4.2.0, Spring Data JPA, Spring Validation, Lombok, Gradle 9.9.2 | 계층 분리(`Controller → Service → Repository`)와 트랜잭션 기반 도메인 모델링 |
-| **Database** | MySQL 8.0 | 재고·생산실적의 ACID 트랜잭션과 외래키/유니크 제약 보장 |
-| **Frontend** | React 19, Vite 6, React Router 7 | 백엔드와 완전히 분리된 SPA 구조, 빠른 HMR 및 경량 번들링 |
-| **Test** | JUnit 5, Mockito, Spring MockMvc, `@SpringBootTest` | 도메인 핵심 규칙·예외 처리·API 계약을 자동화 테스트(55건)로 검증 |
-| **Packaging** | Multi-stage `Dockerfile` (Temurin 25 JDK/JRE), `vercel.json`, `application-prod.properties` | 클라우드 분리 배포(Vercel + Render/Railway + MySQL) 즉시 대응 |
+| **Backend** | Java 25 (Temurin LTS), Spring Boot 4.2.0, Spring Security 7, Spring Data JPA, Spring Validation, Lombok, Gradle 9.9.2 | 계층 분리(`Controller → Service → Repository`), Stateless HMAC-SHA256 JWT 인증·RBAC 및 트랜잭션 도메인 모델링 |
+| **Database** | MySQL 8.0 / TiDB Cloud Starter (MySQL 8.0 호환) | 재고·생산실적의 ACID 트랜잭션과 외래키/유니크 제약 보장 |
+| **Frontend** | React 19, Vite 6, React Router 7 | 백엔드와 완전히 분리된 SPA 구조, 역할별 화면 제어 및 콜드 스타트 안내 UX |
+| **Test** | JUnit 5, Mockito, Spring MockMvc, Spring Security Test, `@SpringBootTest` | 도메인 핵심 규칙·인증/권한·예외 처리·API 계약을 자동화 테스트(64건)로 검증 |
+| **Deploy** | Multi-stage `Dockerfile` (512MB RAM 최적화), `application-prod.properties`, Render + TiDB Cloud | 카드 불필요 영구 무료 클라우드 실배포 완료 (추후 OCI Always Free 무중단 이전 대응) |
 
 ---
 
@@ -187,7 +200,8 @@ erDiagram
 
 | 도메인 | 메서드 | 엔드포인트 | 설명 |
 | --- | :---: | --- | --- |
-| **Health** | `GET` | `/api/health` | 서버 상태 확인 |
+| **Health** | `GET` | `/api/health` | 서버 상태 확인 (공개) |
+| **Auth** | `POST/GET` | `/api/auth/login`, `/api/auth/me` | BCrypt 로그인(JWT 발급) 및 현재 로그인 사용자·권한 조회 |
 | **Dashboard** | `GET` | `/api/dashboard?date=YYYY-MM-DD` | 일일 생산량·불량률·일시정지/진행중 작업·안전재고 미만 요약 |
 | **Item** | `GET/POST/PUT/PATCH` | `/api/items`, `/api/items/{id}`, `/api/items/{id}/status` | 품목(원재료/완제품) CRUD 및 활성/비활성 전환 |
 | **Partner** | `GET/POST/PUT/PATCH` | `/api/partners`, `/api/partners/{id}`, `/api/partners/{id}/status` | 거래처(매입처/납품처/겸용) CRUD |
@@ -222,12 +236,12 @@ erDiagram
 
 ## 8. 자동화 테스트 현황
 
-`./gradlew test` 기준 **총 17개 테스트 스위트 / 55개 테스트 전부 통과** (실패 0, 오류 0)
+`./gradlew test` 기준 **총 20개 테스트 스위트 / 64개 테스트 전부 통과** (실패 0, 오류 0)
 
-- **도메인 단위 테스트**: `WorkOrderTest` (일시정지/재개 규칙·사유 누락·정지 중 실적 차단)
+- **도메인·보안 단위 테스트**: `WorkOrderTest` (일시정지/재개·정지 중 실적 차단), `JwtTokenProviderTest` (JWT 발급·위변조·만료 검증)
 - **서비스 단위 테스트**: `ItemServiceTest`, `PartnerServiceTest`, `BomServiceTest`, `InventoryServiceTest`, `ProductionServiceTest`, `DashboardServiceTest`
-- **웹/CORS 슬라이스 테스트**: `HealthControllerTest`, `WebConfigCorsTest`, 각 도메인 `*ControllerTest`
-- **통합 테스트 (`@SpringBootTest`)**: `ItemIntegrationTest`, `InventoryIntegrationTest`, `ProductionIntegrationTest`, `DashboardIntegrationTest`
+- **웹/보안/CORS 슬라이스 테스트**: `HealthControllerTest`, `WebConfigCorsTest`, `SecurityAuthorizationTest` (401/403 RBAC), 각 도메인 `*ControllerTest`
+- **통합 테스트 (`@SpringBootTest`)**: `AuthIntegrationTest`, `ItemIntegrationTest`, `InventoryIntegrationTest`, `ProductionIntegrationTest`, `DashboardIntegrationTest`
 
 ---
 
@@ -275,9 +289,9 @@ Get-Content docs/sample-data.sql -Raw -Encoding UTF8 | mysql -u factoryflow_user
 ```text
 factoryflow/
 ├─ src/main/java/com/lgb/factoryflow/
-│  ├─ global/          # 공통 응답(ApiResponse), 예외 처리, 동적 CORS, BaseTimeEntity, Health API
-│  └─ domain/          # item, partner, bom, inventory, production, dashboard (계층 분리)
-├─ src/test/           # 단위·슬라이스·통합 테스트 (17 스위트 / 55건)
+│  ├─ global/          # 공통 응답(ApiResponse), 예외 처리, Spring Security JWT, 동적 CORS, Health API
+│  └─ domain/          # auth, item, partner, bom, inventory, production, dashboard (계층 분리)
+├─ src/test/           # 단위·슬라이스·보안·통합 테스트 (20 스위트 / 64건)
 ├─ frontend/           # React(Vite) SPA (6개 화면 + 도메인별 컴포넌트 + 모듈 CSS + vercel.json)
 ├─ docs/
 │  ├─ final-guide.md            # 프로젝트 구조·시연·대상별 설명 최종 종합 가이드

@@ -9,12 +9,12 @@
 --   5. 작업지시 8건    : 5대 상태 전체 포함 (완료 2, 작업중 2, 일시정지 2, 대기 1, 취소 1)
 --   6. 생산실적 10건   : 5일 전·2일 전·어제·오늘 4개 날짜 분산 (날짜별 분류·기간 필터 시연)
 --   7. 수불 이력 12건  : 5대 유형 전체 포함 (입고·출고·생산입고·생산투입·실사조정)
---
+-- 
 -- 안전 원칙:
 --   - 비파괴·멱등(Idempotent) 스크립트로 DROP / TRUNCATE / DELETE 를 포함하지 않습니다.
 --   - CURDATE() / NOW() 기준 상대 날짜를 사용하므로 언제 실행해도 대시보드와
 --     날짜별 생산실적 이력이 최신 날짜 기준으로 표시됩니다.
---
+-- 
 -- 실행 예시 (Windows PowerShell):
 --   Get-Content docs/sample-data.sql -Raw -Encoding UTF8 | mysql -u factoryflow_user -p --default-character-set=utf8mb4 factoryflow
 -- 실행 예시 (macOS / Linux / Git Bash):
