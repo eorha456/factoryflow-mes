@@ -4,6 +4,7 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
 import { IconRefresh } from '../components/ui/Icons';
 import SearchSortBar from '../components/ui/SearchSortBar';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatNumber } from '../utils/format';
 
@@ -14,6 +15,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function BomPage() {
+  const { isAdmin } = useAuth();
   const toast = useToast();
   const [boms, setBoms] = useState([]);
   const [finishedItems, setFinishedItems] = useState([]);
@@ -134,65 +136,71 @@ export default function BomPage() {
 
   return (
     <div>
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title">신규 BOM 등록 (완제품 1개당 원재료 소요량)</h3>
+      {isAdmin ? (
+        <div className="card">
+          <div className="card-header">
+            <h3 className="card-title">신규 BOM 등록 (완제품 1개당 원재료 소요량)</h3>
+          </div>
+
+          <form className="form-grid" onSubmit={handleCreate}>
+            <div className="field">
+              <label htmlFor="bom-finished">완제품 *</label>
+              <select
+                id="bom-finished"
+                value={finishedItemId}
+                onChange={(e) => setFinishedItemId(e.target.value)}
+                required
+              >
+                <option value="">완제품 선택</option>
+                {finishedItems.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    [{item.itemCode}] {item.itemName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="bom-raw">원재료 *</label>
+              <select
+                id="bom-raw"
+                value={rawMaterialId}
+                onChange={(e) => setRawMaterialId(e.target.value)}
+                required
+              >
+                <option value="">원재료 선택</option>
+                {rawMaterials.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    [{item.itemCode}] {item.itemName} ({item.unit})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="bom-qty">1단위당 소요 수량 *</label>
+              <input
+                id="bom-qty"
+                type="number"
+                min="1"
+                value={requiredQuantity}
+                onChange={(e) => setRequiredQuantity(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="btn btn-primary" disabled={submitting}>
+                {submitting ? '등록 중...' : 'BOM 등록'}
+              </button>
+            </div>
+          </form>
         </div>
-
-        <form className="form-grid" onSubmit={handleCreate}>
-          <div className="field">
-            <label htmlFor="bom-finished">완제품 *</label>
-            <select
-              id="bom-finished"
-              value={finishedItemId}
-              onChange={(e) => setFinishedItemId(e.target.value)}
-              required
-            >
-              <option value="">완제품 선택</option>
-              {finishedItems.map((item) => (
-                <option key={item.id} value={item.id}>
-                  [{item.itemCode}] {item.itemName}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="bom-raw">원재료 *</label>
-            <select
-              id="bom-raw"
-              value={rawMaterialId}
-              onChange={(e) => setRawMaterialId(e.target.value)}
-              required
-            >
-              <option value="">원재료 선택</option>
-              {rawMaterials.map((item) => (
-                <option key={item.id} value={item.id}>
-                  [{item.itemCode}] {item.itemName} ({item.unit})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="bom-qty">1단위당 소요 수량 *</label>
-            <input
-              id="bom-qty"
-              type="number"
-              min="1"
-              value={requiredQuantity}
-              onChange={(e) => setRequiredQuantity(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? '등록 중...' : 'BOM 등록'}
-            </button>
-          </div>
-        </form>
-      </div>
+      ) : (
+        <div className="role-notice-banner">
+          <span>현재 현장 작업자 권한(조회 전용)입니다. BOM 등록·수정·삭제는 관리자 계정으로 로그인해 주세요.</span>
+        </div>
+      )}
 
       <div className="card">
         <div className="card-header">
@@ -243,7 +251,7 @@ export default function BomPage() {
                   <th>원재료 코드</th>
                   <th>원재료명</th>
                   <th className="text-right">단위당 소요량</th>
-                  <th>관리</th>
+                  {isAdmin && <th>관리</th>}
                 </tr>
               </thead>
               <tbody>
@@ -268,49 +276,51 @@ export default function BomPage() {
                         </>
                       )}
                     </td>
-                    <td>
-                      <div className="inline-actions">
-                        {editingBomId === bom.id ? (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={() => handleUpdate(bom.id)}
-                              disabled={submitting}
-                            >
-                              저장
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => setEditingBomId(null)}
-                            >
-                              취소
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => {
-                                setEditingBomId(bom.id);
-                                setEditingQty(String(bom.requiredQuantity));
-                              }}
-                            >
-                              수정
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => setDeletingBom(bom)}
-                            >
-                              삭제
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
+                    {isAdmin && (
+                      <td>
+                        <div className="inline-actions">
+                          {editingBomId === bom.id ? (
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() => handleUpdate(bom.id)}
+                                disabled={submitting}
+                              >
+                                저장
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => setEditingBomId(null)}
+                              >
+                                취소
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => {
+                                  setEditingBomId(bom.id);
+                                  setEditingQty(String(bom.requiredQuantity));
+                                }}
+                              >
+                                수정
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                onClick={() => setDeletingBom(bom)}
+                              >
+                                삭제
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

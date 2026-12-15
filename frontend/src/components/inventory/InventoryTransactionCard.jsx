@@ -1,6 +1,7 @@
 export default function InventoryTransactionCard({
   activeTab,
   onTabChange,
+  isAdmin = false,
   txForm,
   onFormChange,
   activeItems,
@@ -29,13 +30,15 @@ export default function InventoryTransactionCard({
         >
           출고 (-)
         </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === 'adjust' ? 'active' : ''}`}
-          onClick={() => onTabChange('adjust')}
-        >
-          재고 조정 (실사)
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === 'adjust' ? 'active' : ''}`}
+            onClick={() => onTabChange('adjust')}
+          >
+            재고 조정 (실사)
+          </button>
+        )}
       </div>
 
       <form className="form-grid" onSubmit={onSubmit}>

@@ -5,6 +5,7 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
 import { IconRefresh } from '../components/ui/Icons';
 import SearchSortBar from '../components/ui/SearchSortBar';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatNumber, notifyDataChanged } from '../utils/format';
 
@@ -25,6 +26,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function ItemsPage() {
+  const { isAdmin } = useAuth();
   const toast = useToast();
   const [items, setItems] = useState([]);
   const [filterType, setFilterType] = useState('');
@@ -167,93 +169,99 @@ export default function ItemsPage() {
 
   return (
     <div>
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title">{editingId ? '품목 정보 수정' : '신규 품목 등록'}</h3>
-          {editingId && (
-            <button type="button" className="btn btn-secondary btn-sm" onClick={cancelEdit}>
-              수정 취소
-            </button>
-          )}
+      {isAdmin ? (
+        <div className="card">
+          <div className="card-header">
+            <h3 className="card-title">{editingId ? '품목 정보 수정' : '신규 품목 등록'}</h3>
+            {editingId && (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={cancelEdit}>
+                수정 취소
+              </button>
+            )}
+          </div>
+
+          <form className="form-grid" onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="itemCode">품목 코드 *</label>
+              <input
+                id="itemCode"
+                name="itemCode"
+                value={form.itemCode}
+                onChange={handleChange}
+                placeholder="예: RAW-AB-01 / BOX-003"
+                disabled={Boolean(editingId)}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="itemName">품목명 *</label>
+              <input
+                id="itemName"
+                name="itemName"
+                value={form.itemName}
+                onChange={handleChange}
+                placeholder="예: AB골 원단 / 택배박스 3호"
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="itemType">품목 구분 *</label>
+              <select id="itemType" name="itemType" value={form.itemType} onChange={handleChange}>
+                <option value="RAW_MATERIAL">원재료 (원단/부자재)</option>
+                <option value="FINISHED_GOOD">완제품 (박스)</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="spec">규격</label>
+              <input
+                id="spec"
+                name="spec"
+                value={form.spec}
+                onChange={handleChange}
+                placeholder="예: 340x250x210 / AB골"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="unit">단위 *</label>
+              <input
+                id="unit"
+                name="unit"
+                value={form.unit}
+                onChange={handleChange}
+                placeholder="매 / 개 / 롤"
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="safetyStock">안전재고 *</label>
+              <input
+                id="safetyStock"
+                name="safetyStock"
+                type="number"
+                min="0"
+                value={form.safetyStock}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="btn btn-primary" disabled={submitting}>
+                {submitting ? '저장 중...' : editingId ? '품목 수정' : '품목 등록'}
+              </button>
+            </div>
+          </form>
         </div>
-
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="itemCode">품목 코드 *</label>
-            <input
-              id="itemCode"
-              name="itemCode"
-              value={form.itemCode}
-              onChange={handleChange}
-              placeholder="예: RAW-AB-01 / BOX-003"
-              disabled={Boolean(editingId)}
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="itemName">품목명 *</label>
-            <input
-              id="itemName"
-              name="itemName"
-              value={form.itemName}
-              onChange={handleChange}
-              placeholder="예: AB골 원단 / 택배박스 3호"
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="itemType">품목 구분 *</label>
-            <select id="itemType" name="itemType" value={form.itemType} onChange={handleChange}>
-              <option value="RAW_MATERIAL">원재료 (원단/부자재)</option>
-              <option value="FINISHED_GOOD">완제품 (박스)</option>
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="spec">규격</label>
-            <input
-              id="spec"
-              name="spec"
-              value={form.spec}
-              onChange={handleChange}
-              placeholder="예: 340x250x210 / AB골"
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="unit">단위 *</label>
-            <input
-              id="unit"
-              name="unit"
-              value={form.unit}
-              onChange={handleChange}
-              placeholder="매 / 개 / 롤"
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="safetyStock">안전재고 *</label>
-            <input
-              id="safetyStock"
-              name="safetyStock"
-              type="number"
-              min="0"
-              value={form.safetyStock}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? '저장 중...' : editingId ? '품목 수정' : '품목 등록'}
-            </button>
-          </div>
-        </form>
-      </div>
+      ) : (
+        <div className="role-notice-banner">
+          <span>현재 현장 작업자 권한(조회 전용)입니다. 품목 등록·수정·비활성화는 관리자 계정으로 로그인해 주세요.</span>
+        </div>
+      )}
 
       <div className="card">
         <div className="card-header">
@@ -308,7 +316,7 @@ export default function ItemsPage() {
                   <th>단위</th>
                   <th className="text-right">안전재고</th>
                   <th>상태</th>
-                  <th>관리</th>
+                  {isAdmin && <th>관리</th>}
                 </tr>
               </thead>
               <tbody>
@@ -329,24 +337,26 @@ export default function ItemsPage() {
                         {item.active ? '사용' : '비활성'}
                       </StatusBadge>
                     </td>
-                    <td>
-                      <div className="inline-actions">
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => startEdit(item)}
-                        >
-                          수정
-                        </button>
-                        <button
-                          type="button"
-                          className={`btn btn-sm ${item.active ? 'btn-danger' : 'btn-secondary'}`}
-                          onClick={() => requestToggleStatus(item)}
-                        >
-                          {item.active ? '비활성화' : '활성화'}
-                        </button>
-                      </div>
-                    </td>
+                    {isAdmin && (
+                      <td>
+                        <div className="inline-actions">
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => startEdit(item)}
+                          >
+                            수정
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${item.active ? 'btn-danger' : 'btn-secondary'}`}
+                            onClick={() => requestToggleStatus(item)}
+                          >
+                            {item.active ? '비활성화' : '활성화'}
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
