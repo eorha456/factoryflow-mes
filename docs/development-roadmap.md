@@ -56,10 +56,15 @@
 
 ---
 
-## Phase 6: 배포 준비 및 인증/보안 (진행 중)
-- **목표**: 실사용 및 포트폴리오 배포를 위한 마무리
-- **주요 작업**:
-  - [x] 운영용 프로필(`application-prod.properties`) 및 환경변수 기반 CORS 분리
-  - [x] 클라우드 배포 패키징 (`Dockerfile`, `.dockerignore`, `frontend/vercel.json`, `frontend/.env.example`) 및 배포 가이드(`docs/deployment-guide.md`) 정리
-  - [ ] 클라우드 실배포 및 동작 확인 (GitHub 푸시 → MySQL / Render·Railway / Vercel)
-  - [ ] Spring Security 기반 사용자 인증 및 권한 분리(관리자/작업자)
+## Phase 6: 인증/보안 및 영구 무료 클라우드 실배포 (진행 중)
+- **목표**: 포트폴리오 공개 및 실사용을 위한 보안 강화와 영구 무료 클라우드 실배포
+- **Phase 6-1: 인증(RBAC) & 트랙 A 영구 무료 배포 준비 (`Vercel + Render Free + TiDB Cloud Starter`)**
+  - [x] 운영용 프로필(`application-prod.properties`) 및 환경변수 기반 동적 CORS 분리
+  - [x] 클라우드 배포 패키징 (`Dockerfile` 512MB RAM 최적화, `.dockerignore`, `frontend/vercel.json`, `frontend/.env.example`)
+  - [x] Spring Security 7 기반 Stateless JWT 인증 및 `ADMIN` / `WORKER` 권한 분리(RBAC) 구현 및 자동화 테스트
+  - [x] 프론트엔드 로그인 화면, 역할별 UI 제어 및 무료 서버 콜드 스타트 안내 UX 구현
+  - [x] `docs/deployment-guide.md` 최신화 (TiDB Cloud Starter + Render Free + Vercel 기준)
+  - [ ] 트랙 A 실배포 및 공개 URL E2E 동작 확인 (TiDB Cloud → Render → Vercel)
+- **Phase 6-2 (추후 목표): 트랙 B 24시간 무중단 운영 전환 (`Oracle Cloud Always Free`)**
+  - [ ] OCI Always Free ARM VM(최대 4 OCPU / 24GB RAM) + Docker Compose(Spring Boot + MySQL 8.0 + HTTPS) 구성 및 무중단 이전
+  - [ ] 관리자용 사용자 계정 관리(계정 추가·비밀번호 변경·비활성화) 화면 확장
