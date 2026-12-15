@@ -1,18 +1,18 @@
 # FactoryFlow 영구 무료 클라우드 배포 가이드 (트랙 A & 추후 트랙 B)
 
-이 문서는 **로컬에 Docker를 설치하지 않고도**, 신용카드 등록 없이 **영구 무료 클라우드 조합(트랙 A: `Vercel + Render Free + TiDB Cloud Starter`)**에 FactoryFlow Mini MES를 안전하게 실배포하는 절차를 정리합니다.
+이 문서는 **로컬에 Docker를 설치하지 않고도**, 신용카드 등록 없이 **2곳만의 영구 무료 클라우드 조합(`Render [프론트+백엔드] + TiDB Cloud Starter [MySQL DB]`)**에 FactoryFlow Mini MES를 안전하게 실배포하는 절차를 정리합니다.
 
 > **2026년 12월 기준 변경 반영**: 기존 Aiven 무료 MySQL 티어가 종료(2026-11 신규 중단 / 2026-12-21 완전 삭제)됨에 따라, MySQL 8.0 프로토콜을 완벽 호환하고 카드 없이 5GB 영구 무료를 제공하는 **TiDB Cloud Starter**를 표준 DB로 사용합니다.
 
 ---
 
-## 1. 트랙 A 배포 아키텍처 (포트폴리오 · 카드 불필요 영구 무료)
+## 1. 트랙 A 배포 아키텍처 (2곳 조합 · 카드 불필요 영구 무료)
 
 ```text
 [사용자 브라우저 / 현장 태블릿]
         │  HTTPS (Authorization: Bearer <JWT>)
         ▼
-[Vercel Hobby (React 19 + Vite SPA)]  <-- frontend/ 폴더, vercel.json으로 SPA 라우팅 처리
+[Render Static Site (React 19 + Vite SPA)]  <-- frontend/ 폴더, 영구 무료·절전 없음·750시간 미차감
         │  REST API (/api/**)  (VITE_API_BASE_URL)
         ▼
 [Render Free Web Service (Spring Boot 4.2 / Java 25)]  <-- 루트 Dockerfile (512MB RAM 최적화)
@@ -20,6 +20,7 @@
         ▼
 [TiDB Cloud Starter (MySQL 8.0 호환)]  <-- 5GB 영구 무료, 카드 불필요, 최대 5개 무료 클러스터
 ```
+*(참고: 프론트엔드는 원할 경우 Cloudflare Pages 또는 Vercel Hobby로도 코드 수정 없이 교체 배포할 수 있습니다.)*
 
 ### 멀티 프로젝트 동시 운영 주의사항 (예: FactoryFlow + 캠퍼스리마켓)
 - **Render Free (월 750시간 워크스페이스 공유)**: 절전(15분 미사용) 중에는 시간을 소모하지 않습니다. 단, **UptimeRobot 같은 24시간 핑(Keep-alive) 봇을 2개 서비스에 걸면 약 15일 만에 750시간이 소진되어 모든 서비스가 월말까지 정지**되므로 자연 절전 + 콜드 스타트 안내 UX를 유지하세요.
@@ -81,7 +82,7 @@
 | `JWT_SECRET` | O | **32자 이상의 무작위 영문/숫자 문자열** | HMAC-SHA256 JWT 서명키 (32바이트 미만 시 기동 차단) |
 | `APP_ADMIN_PASSWORD` | O | 포트폴리오 체험용 `admin1234` 또는 강력한 비밀번호 | 초기 `admin` 계정 비밀번호 (BCrypt 암호화 저장) |
 | `APP_WORKER_PASSWORD` | O | 포트폴리오 체험용 `worker1234` 또는 강력한 비밀번호 | 초기 `worker` 계정 비밀번호 (BCrypt 암호화 저장) |
-| `CORS_ALLOWED_ORIGINS` | O | `https://your-app.vercel.app` | 3단계 Vercel 배포 완료 후 실제 URL로 갱신 |
+| `CORS_ALLOWED_ORIGINS` | O | `https://factoryflow-web.onrender.com` | 3단계 프론트엔드 배포 완료 후 실제 URL로 갱신 |
 | `JPA_DDL_AUTO` | 선택 | 최초 `update` → 테이블 생성 후 `validate` | 최초 기동 시 8개 테이블(`users` 포함) 자동 생성 |
 | `DB_POOL_MAX_SIZE` | 선택 | `5` (기본값) | 무료 DB 커넥션 수 절약 |
 
@@ -94,19 +95,25 @@
 
 ---
 
-## 5. 3단계: 프론트엔드 배포 (Vercel Hobby)
+## 5. 3단계: 프론트엔드 배포 (Render Static Site — 같은 Render 계정에서 영구 무료)
 
-1. [Vercel](https://vercel.com/)에서 **Add New Project** → GitHub 저장소 `factoryflow-mes` 선택
-2. 빌드 설정 확인:
-   - **Root Directory**: `frontend` *(반드시 `frontend` 선택)*
-   - **Framework Preset**: `Vite`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
+1. 같은 Render 대시보드에서 **New + → Static Site** → GitHub 저장소 `eorha456-bot/factoryflow-mes` 선택
+2. 빌드 설정 입력:
+   - **Name**: `factoryflow-web` (원하는 이름)
+   - **Branch**: `main`
+   - **Root Directory**: `frontend` *(반드시 `frontend` 입력)*
+   - **Build Command**: `npm install && npm run build`
+   - **Publish Directory**: `dist`
 3. **Environment Variables** 등록:
    - `VITE_API_BASE_URL` = `https://<2단계 Render 백엔드 도메인>` *(끝에 `/` 제외)*
    - `VITE_ENABLE_DEMO_LOGIN` = `true` *(포트폴리오 체험 버튼 표시 / 실제 공장 실배포 시 `false`)*
-4. **Deploy** 클릭 후 발급된 Vercel URL(`https://xxx.vercel.app`)을 복사합니다.
-5. **2단계 Render 환경변수 `CORS_ALLOWED_ORIGINS`**에 복사한 Vercel URL을 입력하고 **Manual Deploy / Restart** 합니다.
+4. **Deploy Static Site** 클릭 후, 배포된 서비스 좌측 메뉴 **Redirects/Rewrites**에서 SPA 새로고침(F5) 규칙 1줄을 추가합니다:
+   - **Source**: `/*`
+   - **Destination**: `/index.html`
+   - **Action**: `Rewrite` *(Redirect가 아닌 **Rewrite** 선택!)*
+5. 발급된 프론트엔드 URL(`https://factoryflow-web.onrender.com`)을 복사해 **2단계 Render 백엔드 환경변수 `CORS_ALLOWED_ORIGINS`**에 입력하고 백엔드를 재시작(Save Changes)합니다.
+
+> **참고**: 프론트엔드에 `Vercel` 또는 `Cloudflare Pages`를 사용하고 싶은 경우에도 동일한 빌드 설정(`Root: frontend`, `Build: npm run build`, `Output: dist`)과 환경변수 2개만으로 바로 배포할 수 있습니다. (`frontend/vercel.json` 포함)
 
 ---
 
