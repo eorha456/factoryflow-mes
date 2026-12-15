@@ -32,8 +32,11 @@ USER factoryflow
 # 클라우드 기본 포트 안내 (실제 바인딩은 server.port=${PORT:8080} 사용)
 EXPOSE 8080
 
-# 한국 표준시(KST) 고정 및 컨테이너 메모리 비율 제한(소규모 클라우드 OOM 방지)
+# 한국 표준시(KST) 고정 및 512MB 무료 컨테이너(Render Free 등) OOM 방지 JVM 튜닝
 ENTRYPOINT ["java", \
   "-Duser.timezone=Asia/Seoul", \
-  "-XX:MaxRAMPercentage=75.0", \
+  "-XX:MaxRAMPercentage=55.0", \
+  "-XX:+UseSerialGC", \
+  "-Xss512k", \
+  "-XX:ReservedCodeCacheSize=48m", \
   "-jar", "/app/app.jar"]

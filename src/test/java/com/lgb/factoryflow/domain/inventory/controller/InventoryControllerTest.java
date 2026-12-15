@@ -6,12 +6,14 @@ import com.lgb.factoryflow.domain.inventory.entity.InventoryTransactionType;
 import com.lgb.factoryflow.domain.inventory.service.InventoryService;
 import com.lgb.factoryflow.domain.item.entity.ItemType;
 import com.lgb.factoryflow.global.exception.BusinessException;
+import com.lgb.factoryflow.global.security.WithSecurityConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -25,6 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(InventoryController.class)
+@WithSecurityConfig
+@WithMockUser(roles = "ADMIN")
 class InventoryControllerTest {
 
     @Autowired
