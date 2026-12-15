@@ -1,7 +1,8 @@
 # FactoryFlow Mini MES 최종 종합 가이드 (Final Handbook)
 
 > **문서 목적**: 이 문서 하나만으로 **FactoryFlow 프로젝트의 전체 구조·동작 원리·실행 및 시연 방법·대상별(사용자/비전공자/전공자) 설명 전략**을 완벽히 파악할 수 있도록 정리한 최종 핸드북입니다.  
-> **기준 버전**: `v1.0` (1차 완성본 · 백엔드 55개 자동화 테스트 통과 · 프론트엔드 컴포넌트/CSS 모듈화 완료)
+> **기준 버전**: `v1.1` (영구 무료 클라우드 실배포 완료 · Spring Security 7 JWT RBAC · 백엔드 64개 자동화 테스트 · GitHub Actions CI 적용)  
+> **실시간 체험 (Live Demo)**: https://factoryflow-web.onrender.com *(관리자 `admin`/`admin1234`, 작업자 `worker`/`worker1234`)*
 
 ---
 
@@ -12,7 +13,7 @@
 4. [핵심 비즈니스 로직 & 설계 원리](#4-핵심-비즈니스-로직--설계-원리)
 5. [로컬 실행 · 테스트 · 5분 시연 절차](#5-로컬-실행--테스트--5분-시연-절차)
 6. [대상별 설명 가이드 (실무자 · 비전공자 · 전공자/면접관)](#6-대상별-설명-가이드-실무자--비전공자--전공자면접관)
-7. [v1.0 완성 현황 & v2.0 확장 로드맵](#7-v10-완성-현황--v20-확장-로드맵)
+7. [완성 현황 & 추후 v2.0 확장 로드맵](#7-완성-현황--추후-v20-확장-로드맵)
 
 ---
 
@@ -34,13 +35,13 @@
 | 영역 | 구분 | 기술 및 버전 | 역할 |
 |---|---|---|---|
 | **Backend** | 언어 | Java 25 (Temurin LTS) | 서버 비즈니스 로직 구현 |
-| | 프레임워크 | Spring Boot 4.2.0 (`webmvc`, `data-jpa`, `validation`) | 내장 Tomcat 웹 서버, REST API, ORM, DTO 검증 |
-| | 데이터베이스 | MySQL 8.0 (`mysql-connector-j`) | 제조 도메인 7개 핵심 테이블 영구 저장 |
-| | 빌드/개발 도구 | Gradle 9.9.2, Lombok, Spring DevTools, JUnit 5 | 의존성 관리, JAR 패키징, 자동화 테스트(55건) |
-| **Frontend** | UI 라이브러리 | React 19 + React Router 7 (JavaScript) | 6개 SPA 화면 및 도메인별 재사용 컴포넌트 |
+| | 프레임워크 | Spring Boot 4.2.0 (`webmvc`, `data-jpa`, `security`, `validation`) | 내장 Tomcat 웹 서버, REST API, ORM, Stateless JWT RBAC, DTO 검증 |
+| | 데이터베이스 | MySQL 8.0 / TiDB Cloud Starter (MySQL 8.0 호환) | 제조·인증 도메인 8개 핵심 테이블 영구 저장 |
+| | 빌드/개발 도구 | Gradle 9.9.2, Lombok, Spring DevTools, JUnit 5 | 의존성 관리, JAR 패키징, 자동화 테스트(64건) |
+| **Frontend** | UI 라이브러리 | React 19 + React Router 7 (JavaScript) | 로그인 + 6개 SPA 화면 및 도메인별 재사용 컴포넌트 |
 | | 빌드/개발 도구 | Vite 6 | 고속 개발 서버(`:5173`) 및 프로덕션 정적 번들링 |
-| | 스타일·유틸 | 순수 CSS(5개 모듈) · 내장 `fetch` · 자체 차트/CSV | 외부 무거운 UI/차트/엑셀 라이브러리 의존성 **0개** |
-| **Infra** | 배포 준비 | Dockerfile (Java 25 멀티 스테이지), `vercel.json` | 클라우드 배포 대응(KST 타임존·동적 CORS/PORT) |
+| | 스타일·유틸 | 순수 CSS(6개 모듈) · 내장 `fetch` · 자체 차트/CSV | 외부 무거운 UI/차트/엑셀 라이브러리 의존성 **0개** |
+| **Infra / CI** | 배포 & 자동화 | Dockerfile (512MB 최적화), Render + TiDB Cloud, GitHub Actions CI | 카드 불필요 영구 무료 실배포 완료 + 푸시 시 64개 테스트/빌드 자동 검증 |
 
 ---
 
@@ -87,15 +88,16 @@ flowchart LR
 ### 1) 루트 디렉터리 구성
 ```text
 factoryflow/
-├─ src/main/java/com/lgb/factoryflow/   # Spring Boot 백엔드 소스 (59개 Java 파일)
+├─ .github/workflows/ci.yml             # GitHub Actions CI (MySQL 8.0 + 64개 테스트 + 프론트 빌드)
+├─ src/main/java/com/lgb/factoryflow/   # Spring Boot 백엔드 소스 (74개 Java 파일)
 ├─ src/main/resources/                  # 설정 파일 (application.properties, prod, local.example)
-├─ src/test/java/com/lgb/factoryflow/   # 자동화 테스트 (17개 스위트 / 55개 테스트)
-├─ frontend/                            # React(Vite) 프론트엔드 SPA (35개 소스 파일)
+├─ src/test/java/com/lgb/factoryflow/   # 자동화 테스트 (20개 스위트 / 64개 테스트)
+├─ frontend/                            # React(Vite) 프론트엔드 SPA (38개 소스 파일)
 ├─ docs/                                # 설계 문서, SQL, 스크린샷, 최종 가이드
-├─ Dockerfile                           # 백엔드 클라우드 배포용 멀티 스테이지 이미지
+├─ Dockerfile                           # 백엔드 클라우드 배포용 멀티 스테이지 이미지 (512MB 최적화)
 ├─ build.gradle                         # 백엔드 의존성 및 빌드 설정
 ├─ AGENTS.md                            # 프로젝트 개발·안전·코딩 규칙
-└─ README.md                            # GitHub 대문 포트폴리오 소개서
+└─ README.md                            # GitHub 대문 포트폴리오 소개서 (Live Demo 포함)
 ```
 
 ### 2) 백엔드 패키지 구조 (`src/main/java/com/lgb/factoryflow/`)
@@ -103,7 +105,8 @@ factoryflow/
 
 | 패키지 | 의미 및 주요 역할 | 핵심 파일 |
 |---|---|---|
-| `global/` | 프로젝트 전체 공통 기반 | `ApiResponse`(공통 응답), `GlobalExceptionHandler`(전역 400/404/405/409/500 처리), `BusinessException`, `WebConfig`(동적 CORS), `BaseTimeEntity`(생성·수정시각 자동 기록), `HealthController` |
+| `global/` | 프로젝트 전체 공통 기반 | `ApiResponse`, `GlobalExceptionHandler`, `SecurityConfig`(Spring Security 7 RBAC), `JwtTokenProvider`(HMAC-SHA256), `JwtAuthenticationFilter`, `WebConfig`(동적 CORS), `BaseTimeEntity`, `HealthController` |
+| `domain/auth/` | 인증 및 역할 기반 접근 제어 | `User`(`users` 테이블, BCrypt), `UserRole`(`ADMIN`/`WORKER`), `AuthService`, `AuthController`(`POST /login`, `GET /me`), `AuthUserInitializer` |
 | `domain/item/` | 품목(원재료·완제품) 기준정보 | `Item`, `ItemType`(`RAW_MATERIAL`/`FINISHED_GOOD`), `ItemService`, `ItemController` |
 | `domain/partner/` | 거래처(매입처·납품처·겸용) 관리 | `Partner`, `PartnerType`, `PartnerService`, `PartnerController` |
 | `domain/bom/` | 완제품 1개당 원재료 소요량(레시피) | `Bom`, `BomRepository`, `BomService`, `BomController` |
@@ -116,15 +119,15 @@ factoryflow/
 
 | 폴더 / 파일 | 의미 및 담당 기능 |
 |---|---|
-| `main.jsx`, `App.jsx` | React 앱 진입점 및 6개 페이지 라우팅(`/`, `/items`, `/partners`, `/boms`, `/inventories`, `/production`) |
-| `api/client.js`, `endpoints.js` | 브라우저 내장 `fetch` 공통 래퍼(오류 메시지 추출·JSON 파싱) 및 백엔드 API 호출 함수 모음 |
-| `context/ToastContext.jsx` | 전역 Toast 알림(성공·경고·오류 피드백) 상태 관리 |
-| `components/Layout.jsx` | 사이드바(안전재고·일시정지 실시간 알림 배지), 상단 헤더, **현장 터치 모드** 토글, 백엔드 헬스체크 |
+| `main.jsx`, `App.jsx` | React 앱 진입점, `RequireAuth` 인증 가드 및 로그인 + 6개 페이지 라우팅(`/login`, `/`, `/items`, `/partners`, `/boms`, `/inventories`, `/production`) |
+| `api/client.js`, `endpoints.js` | 내장 `fetch` 래퍼(`Authorization: Bearer` 자동 첨부·401 세션 만료 감지) 및 백엔드 API 호출 함수 모음 |
+| `context/AuthContext.jsx`, `ToastContext.jsx` | 전역 로그인/역할(`isAdmin`) 상태 및 Toast 알림 관리 |
+| `components/Layout.jsx` | 사이드바(실시간 알림 배지·로그인 사용자/역할·로그아웃), 상단 헤더, **현장 터치 모드** 토글, 콜드 스타트 안내 |
 | `components/ui/` | 재사용 공통 UI 7종: `KpiCard`, `WeeklyProductionChart`(7일 추이 차트), `ConfirmModal`, `PauseWorkOrderModal`, `SearchSortBar`, `EmptyState`, `Icons` |
 | `components/production/` | 생산 페이지 분리 컴포넌트 4종: `WorkOrderCreateCard`, `ProductionResultPanel`(BOM 실시간 미리보기), `WorkOrderTableCard`, `ProductionResultHistoryCard` |
 | `components/inventory/` | 재고 페이지 분리 컴포넌트 3종: `InventoryTransactionCard`, `InventoryStockTableCard`, `InventoryHistoryCard` |
-| `pages/` | 6개 화면 컨테이너: `DashboardPage`, `ProductionPage`, `InventoryPage`, `BomPage`, `ItemsPage`, `PartnersPage` |
-| `styles/` | 역할·도메인별 5개 CSS 모듈(`tokens.css`, `layout.css`, `components.css`, `dashboard.css`, `production.css`) + 통합 진입점 `index.css` |
+| `pages/` | `LoginPage` + 6개 화면 컨테이너: `DashboardPage`, `ProductionPage`, `InventoryPage`, `BomPage`, `ItemsPage`, `PartnersPage` |
+| `styles/` | 역할·도메인별 6개 CSS 모듈(`tokens.css`, `layout.css`, `components.css`, `dashboard.css`, `production.css`, `auth.css`) + 진입점 `index.css` |
 | `utils/format.js`, `csv.js` | 숫자·날짜 포맷, 탭 간 데이터 변경 알림, Windows Excel 한글 깨짐 방지 **UTF-8 BOM CSV 다운로드** |
 
 ---
@@ -171,10 +174,10 @@ stateDiagram-v2
 프로젝트 루트(`C:\coding-test\factoryflow`)에서 실행합니다.
 
 ```powershell
-# 백엔드 단위·슬라이스·통합 테스트 전체 실행 (17개 스위트 / 55개 테스트)
+# 백엔드 단위·슬라이스·보안·통합 테스트 전체 실행 (20개 스위트 / 64개 테스트)
 .\gradlew.bat test --console=plain
 
-# 프론트엔드 프로덕션 빌드 검증 (68개 모듈, 에러 0 확인)
+# 프론트엔드 프로덕션 빌드 검증 (70개 모듈, 에러 0 확인)
 npm --prefix frontend run build
 ```
 
@@ -234,26 +237,27 @@ npm --prefix frontend run dev
   > "`ProductionService`에서 생산실적 1건 등록 시 BOM 소요량 계산 → 다수 원재료 차감 + `PRODUCTION_OUT` 기록 → 완제품 증가 + `PRODUCTION_IN` 기록 → 목표 달성 시 자동 `COMPLETED` 전환을 **단일 `@Transactional`**로 원자화했습니다. 또한 `Inventory`·`WorkOrder`에 **`@Version` 낙관적 락**과 409 에러 핸들링을 적용해 동시 수정 시 Lost Update를 방지했습니다."
 - **Q. 실제 겪은 트러블슈팅 사례를 하나만 말해 주세요.**
   > "`WorkOrderStatus`에 `PAUSED` 상태를 추가했을 때 MySQL에서 `Data truncated for column 'status'` 오류가 발생했습니다. Hibernate가 `@Enumerated(EnumType.STRING)`을 MySQL `ENUM`으로 생성해 `ddl-auto=update`가 새 값을 확장하지 못한 것이 원인이었습니다. `columnDefinition = "varchar(30)"` 명시와 비파괴 `ALTER TABLE` 마이그레이션으로 향후 상태 확장에도 안전하게 해결했습니다."
-- **Q. 왜 Spring Security(로그인)와 서버 페이징(`Pageable`)은 넣지 않았나요?**
-  > "v1.0에서는 제조 핵심인 **BOM-재고 정합성·현장 예외 상태 제어·자동화 테스트(55건)** 완성도에 집중했습니다. 소규모 공장 초기 데이터 규모에서는 일자별 접이식 그룹핑·즉시 소계·CSV 추출 UX가 유리해 클라이언트 필터링을 선택했고, 수만 건 이상 누적 시 `PageResponse<T>` + `@PageableDefault` 서버 쿼리로 전환하고, v2.0에 Spring Security(관리자/작업자 RBAC)를 도입하도록 계층을 분리해 두었습니다."
+- **Q. 인증(Spring Security)을 세션 쿠키 대신 Stateless JWT로 구현한 이유와, 서버 페이징(`Pageable`)을 아직 안 넣은 이유는?**
+  > "프론트엔드와 백엔드가 분리 배포되는 클라우드 환경에서 **서드파티 쿠키 차단(Cross-Site)과 무료 서버 절전 시 인메모리 세션 초기화 문제**를 피하기 위해 Java 표준 `HmacSHA256` + Spring Security 7 기반 Stateless JWT와 `ADMIN`/`WORKER` RBAC을 직접 구현했습니다. 서버 페이징은 소규모 공장 초기 데이터 규모에서 일자별 접이식 그룹핑·즉시 소계·CSV 추출 UX가 유리해 클라이언트 필터링을 유지했으며, 수만 건 이상 누적 시 `PageResponse<T>` + `@PageableDefault` 서버 쿼리로 전환할 수 있게 계층을 분리해 두었습니다."
 - **Q. 프론트엔드에서 외부 UI/차트/HTTP 라이브러리를 안 쓴 이유는?**
   > "블랙박스 의존성 없이 HTTP 통신(`fetch`), CSS 반응형·테마 변수, 막대 차트 비율 계산, UTF-8 BOM CSV 인코딩 원리를 직접 이해하고 제어하기 위해서입니다. 그 결과 React와 Router 단 2개 의존성만으로 경량 번들(`gzip ~105 KB`)을 유지했습니다."
 
 ---
 
-## 7. v1.0 완성 현황 & v2.0 확장 로드맵
+## 7. 완성 현황 & 추후 v2.0 확장 로드맵
 
-### 1) v1.0 완성 검증 체크리스트
-- [x] **백엔드 자동화 테스트**: `.\gradlew.bat test` 기준 **17개 스위트 / 55개 테스트 전부 통과** (실패 0, 스킵 0)
-- [x] **프론트엔드 리팩터링 & 빌드**: 단일 `app.css`(1,325줄) → 5개 모듈 CSS 분할, 대형 페이지 2개 → 7개 하위 컴포넌트 분리, `vite build` 68개 모듈 에러 0
-- [x] **보안 및 Git 위생**: DB 비밀번호·`application-local.properties` 미추적, `TODO`/`@Disabled`/`console.log` 0건
-- [x] **문서화**: `README.md` 스크린샷 3종 연결, `sample-data.sql` 시연 데이터, `deployment-guide.md` 배포 가이드, 본 `final-guide.md` 완성
+### 1) 완성 검증 체크리스트 (`v1.1` 실배포 완료 기준)
+- [x] **백엔드 자동화 테스트**: `.\gradlew.bat test` 기준 **20개 스위트 / 64개 테스트 전부 통과** (실패 0, 스킵 0)
+- [x] **보안 및 인증(RBAC)**: Spring Security 7 + BCrypt + Stateless HMAC-SHA256 JWT (`ADMIN` / `WORKER` 권한 분리, 401/403 공통 JSON 응답)
+- [x] **영구 무료 클라우드 실배포**: Render Static Site(`https://factoryflow-web.onrender.com`) + Render Free Docker(512MB JVM 최적화) + TiDB Cloud Starter 실배포 및 E2E 통과
+- [x] **CI 자동화**: GitHub Actions(`.github/workflows/ci.yml`)로 푸시/PR마다 MySQL 8.0 기반 64개 테스트 + 프론트엔드 프로덕션 빌드 자동 검증
+- [x] **프론트엔드 모듈화 & 문서화**: 6개 모듈 CSS · 7개 분리 컴포넌트 · `README.md`(Live Demo + 스크린샷 3종) · `deployment-guide.md` · 본 `final-guide.md` 완성
 
-### 2) 향후 v2.0 확장 후보 (필요 시 점진 도입)
+### 2) 향후 v2.0 확장 후보 (실제 공장 투입 시 점진 도입)
 | 우선순위 | 확장 기능 | 도입 시점 및 구현 방향 |
 | :---: |---|---|
-| 1 | **클라우드 실배포** | 외부 공개 URL이 필요할 때 `docs/deployment-guide.md` 절차대로 MySQL + Render/Railway + Vercel 연결 |
-| 2 | **인증 및 권한 분리 (Spring Security)** | 실제 멀티 사용자 운영 시 로그인 + `ADMIN`(기준정보·조정) / `WORKER`(실적·일시정지) RBAC 적용 |
+| 1 | **트랙 B 24시간 무중단 인프라 이전** | 콜드 스타트 0초 실사용이 필요할 때 `Oracle Cloud Always Free` ARM VM + Docker Compose + 네이티브 MySQL 8.0으로 환경변수만 교체 이전 |
+| 2 | **관리자용 사용자 계정 관리 화면** | 공장 인원 변동이 생길 때 작업자 계정 추가·비밀번호 변경·비활성화 API/UI 확장 |
 | 3 | **서버 페이징 (`Pageable` + `PageResponse<T>`)** | 이력 데이터가 수만 건 이상 누적될 때 기간/검색 조건을 DB 쿼리로 이전하고 `PaginationBar` 추가 |
 | 4 | **작업지시 수정 & 실적 취소(역분개)** | 현장 오입력 사후 수정 요구가 생길 때 `WAITING` 지시 `PUT` 수정 및 원재료 복구/완제품 차감 역분개 트랜잭션 구현 |
 | 5 | **낙관적 락 동시성 통합 테스트** | 두 트랜잭션 동시 충돌 시 실제 `409 Conflict` 응답을 검증하는 멀티스레드 통합 테스트 추가 |
