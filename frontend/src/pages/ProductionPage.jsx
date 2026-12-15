@@ -6,10 +6,12 @@ import WorkOrderCreateCard from '../components/production/WorkOrderCreateCard';
 import WorkOrderTableCard from '../components/production/WorkOrderTableCard';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import PauseWorkOrderModal from '../components/ui/PauseWorkOrderModal';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatDateTime, formatNumber, notifyDataChanged } from '../utils/format';
 
 export default function ProductionPage() {
+  const { isAdmin } = useAuth();
   const toast = useToast();
   const [workOrders, setWorkOrders] = useState([]);
   const [results, setResults] = useState([]);
@@ -201,10 +203,16 @@ export default function ProductionPage() {
 
   return (
     <div>
-      <WorkOrderCreateCard
-        finishedItems={finishedItems}
-        onCreated={handleWorkOrderCreated}
-      />
+      {isAdmin ? (
+        <WorkOrderCreateCard
+          finishedItems={finishedItems}
+          onCreated={handleWorkOrderCreated}
+        />
+      ) : (
+        <div className="role-notice-banner">
+          <span>신규 작업지시 발행은 관리자 권한이 필요합니다. 작업 시작·일시정지·재개·생산실적 등록은 아래 목록에서 바로 처리할 수 있습니다.</span>
+        </div>
+      )}
 
       <ProductionResultPanel
         selectedOrder={selectedOrder}

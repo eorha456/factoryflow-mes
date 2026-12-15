@@ -1,7 +1,17 @@
 import { apiRequest } from './client';
 
 export const healthApi = {
-  check: () => apiRequest('/api/health'),
+  check: () => apiRequest('/api/health', { skipAuthRedirect: true }),
+};
+
+export const authApi = {
+  login: (body) =>
+    apiRequest('/api/auth/login', {
+      method: 'POST',
+      body,
+      skipAuthRedirect: true,
+    }),
+  me: () => apiRequest('/api/auth/me', { skipAuthRedirect: true }),
 };
 
 export const dashboardApi = {

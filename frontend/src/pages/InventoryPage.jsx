@@ -4,12 +4,20 @@ import InventoryHistoryCard from '../components/inventory/InventoryHistoryCard';
 import InventoryStockTableCard from '../components/inventory/InventoryStockTableCard';
 import InventoryTransactionCard from '../components/inventory/InventoryTransactionCard';
 import ConfirmModal from '../components/ui/ConfirmModal';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatNumber, notifyDataChanged } from '../utils/format';
 
 export default function InventoryPage() {
+  const { isAdmin } = useAuth();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState('inbound');
+
+  useEffect(() => {
+    if (!isAdmin && activeTab === 'adjust') {
+      setActiveTab('inbound');
+    }
+  }, [isAdmin, activeTab]);
   const [inventories, setInventories] = useState([]);
   const [histories, setHistories] = useState([]);
   const [activeItems, setActiveItems] = useState([]);
@@ -214,6 +222,7 @@ export default function InventoryPage() {
       <InventoryTransactionCard
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        isAdmin={isAdmin}
         txForm={txForm}
         onFormChange={handleChange}
         activeItems={activeItems}

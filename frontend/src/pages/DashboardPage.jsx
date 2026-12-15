@@ -23,6 +23,16 @@ export default function DashboardPage() {
   const [lastUpdated, setLastUpdated] = useState(null);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [slowLoading, setSlowLoading] = useState(false);
+
+  useEffect(() => {
+    if (!loading || summary) {
+      setSlowLoading(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setSlowLoading(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [loading, summary]);
 
   const loadSummary = useCallback(
     async (dateValue = selectedDate, silent = false) => {
@@ -135,6 +145,12 @@ export default function DashboardPage() {
       {loading && !summary ? (
         <div className="card">
           <EmptyState loading message="대시보드 데이터를 불러오는 중입니다..." />
+          {slowLoading && (
+            <div className="cold-start-banner" style={{ marginTop: 12, marginBottom: 0 }}>
+              <strong>무료 클라우드 백엔드 서버가 절전 상태에서 깨어나는 중입니다.</strong>
+              <span>최초 접속 시 최대 40~60초 정도 소요될 수 있으며, 잠시만 기다려 주시면 자동으로 표시됩니다.</span>
+            </div>
+          )}
         </div>
       ) : summary ? (
         <>

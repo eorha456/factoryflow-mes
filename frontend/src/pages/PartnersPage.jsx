@@ -5,6 +5,7 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
 import { IconRefresh } from '../components/ui/Icons';
 import SearchSortBar from '../components/ui/SearchSortBar';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 const INITIAL_FORM = {
@@ -23,6 +24,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function PartnersPage() {
+  const { isAdmin } = useAuth();
   const toast = useToast();
   const [partners, setPartners] = useState([]);
   const [filterType, setFilterType] = useState('');
@@ -149,96 +151,102 @@ export default function PartnersPage() {
 
   return (
     <div>
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title">{editingId ? '거래처 정보 수정' : '신규 거래처 등록'}</h3>
-          {editingId && (
-            <button type="button" className="btn btn-secondary btn-sm" onClick={cancelEdit}>
-              수정 취소
-            </button>
-          )}
+      {isAdmin ? (
+        <div className="card">
+          <div className="card-header">
+            <h3 className="card-title">{editingId ? '거래처 정보 수정' : '신규 거래처 등록'}</h3>
+            {editingId && (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={cancelEdit}>
+                수정 취소
+              </button>
+            )}
+          </div>
+
+          <form className="form-grid" onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="partnerCode">거래처 코드 *</label>
+              <input
+                id="partnerCode"
+                name="partnerCode"
+                value={form.partnerCode}
+                onChange={handleChange}
+                placeholder="예: SUP-001 / CUS-001"
+                disabled={Boolean(editingId)}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="partnerName">거래처명 *</label>
+              <input
+                id="partnerName"
+                name="partnerName"
+                value={form.partnerName}
+                onChange={handleChange}
+                placeholder="예: 대한골판지 / 쿠팡물류"
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="partnerType">구분 *</label>
+              <select
+                id="partnerType"
+                name="partnerType"
+                value={form.partnerType}
+                onChange={handleChange}
+              >
+                <option value="SUPPLIER">매입처 (원자재 공급)</option>
+                <option value="CUSTOMER">매출처 (완제품 납품)</option>
+                <option value="BOTH">매입/매출 겸용</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="businessNumber">사업자번호</label>
+              <input
+                id="businessNumber"
+                name="businessNumber"
+                value={form.businessNumber}
+                onChange={handleChange}
+                placeholder="000-00-00000"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="phone">연락처</label>
+              <input
+                id="phone"
+                name="phone"
+                value={form.phone}
+                onChange={handleChange}
+                placeholder="02-0000-0000"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="address">주소</label>
+              <input
+                id="address"
+                name="address"
+                value={form.address}
+                onChange={handleChange}
+                placeholder="경기도 시흥시..."
+              />
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="btn btn-primary" disabled={submitting}>
+                {submitting ? '저장 중...' : editingId ? '거래처 수정' : '거래처 등록'}
+              </button>
+            </div>
+          </form>
         </div>
-
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="partnerCode">거래처 코드 *</label>
-            <input
-              id="partnerCode"
-              name="partnerCode"
-              value={form.partnerCode}
-              onChange={handleChange}
-              placeholder="예: SUP-001 / CUS-001"
-              disabled={Boolean(editingId)}
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="partnerName">거래처명 *</label>
-            <input
-              id="partnerName"
-              name="partnerName"
-              value={form.partnerName}
-              onChange={handleChange}
-              placeholder="예: 대한골판지 / 쿠팡물류"
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="partnerType">구분 *</label>
-            <select
-              id="partnerType"
-              name="partnerType"
-              value={form.partnerType}
-              onChange={handleChange}
-            >
-              <option value="SUPPLIER">매입처 (원자재 공급)</option>
-              <option value="CUSTOMER">매출처 (완제품 납품)</option>
-              <option value="BOTH">매입/매출 겸용</option>
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="businessNumber">사업자번호</label>
-            <input
-              id="businessNumber"
-              name="businessNumber"
-              value={form.businessNumber}
-              onChange={handleChange}
-              placeholder="000-00-00000"
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="phone">연락처</label>
-            <input
-              id="phone"
-              name="phone"
-              value={form.phone}
-              onChange={handleChange}
-              placeholder="02-0000-0000"
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="address">주소</label>
-            <input
-              id="address"
-              name="address"
-              value={form.address}
-              onChange={handleChange}
-              placeholder="경기도 시흥시..."
-            />
-          </div>
-
-          <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? '저장 중...' : editingId ? '거래처 수정' : '거래처 등록'}
-            </button>
-          </div>
-        </form>
-      </div>
+      ) : (
+        <div className="role-notice-banner">
+          <span>현재 현장 작업자 권한(조회 전용)입니다. 거래처 등록·수정·비활성화는 관리자 계정으로 로그인해 주세요.</span>
+        </div>
+      )}
 
       <div className="card">
         <div className="card-header">
@@ -294,7 +302,7 @@ export default function PartnersPage() {
                   <th>연락처</th>
                   <th>주소</th>
                   <th>상태</th>
-                  <th>관리</th>
+                  {isAdmin && <th>관리</th>}
                 </tr>
               </thead>
               <tbody>
@@ -323,24 +331,26 @@ export default function PartnersPage() {
                         {p.active ? '사용' : '비활성'}
                       </StatusBadge>
                     </td>
-                    <td>
-                      <div className="inline-actions">
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => startEdit(p)}
-                        >
-                          수정
-                        </button>
-                        <button
-                          type="button"
-                          className={`btn btn-sm ${p.active ? 'btn-danger' : 'btn-secondary'}`}
-                          onClick={() => requestToggleStatus(p)}
-                        >
-                          {p.active ? '비활성화' : '활성화'}
-                        </button>
-                      </div>
-                    </td>
+                    {isAdmin && (
+                      <td>
+                        <div className="inline-actions">
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => startEdit(p)}
+                          >
+                            수정
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${p.active ? 'btn-danger' : 'btn-secondary'}`}
+                            onClick={() => requestToggleStatus(p)}
+                          >
+                            {p.active ? '비활성화' : '활성화'}
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

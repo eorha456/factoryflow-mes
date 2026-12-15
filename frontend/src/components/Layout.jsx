@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { healthApi, inventoryApi, productionApi } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
 import {
   IconBox,
   IconClipboard,
@@ -62,7 +63,9 @@ const NAV_ITEMS = [
 
 export default function Layout() {
   const location = useLocation();
+  const { user, isAdmin, logout } = useAuth();
   const [serverStatus, setServerStatus] = useState('checking');
+  const [slowCheck, setSlowCheck] = useState(false);
   const [lowStockCount, setLowStockCount] = useState(0);
   const [pausedCount, setPausedCount] = useState(0);
   const [fieldMode, setFieldMode] = useState(() => {
@@ -83,9 +86,14 @@ export default function Layout() {
   }, [fieldMode]);
 
   const refreshSystemSignals = useCallback(async () => {
+    let finished = false;
+    const slowTimer = window.setTimeout(() => {
+      if (!finished) setSlowCheck(true);
+    }, 4000);
     try {
       await healthApi.check();
       setServerStatus('up');
+      setSlowCheck(false);
       const [lowRes, pausedRes] = await Promise.all([
         inventoryApi.list({ belowSafetyOnly: true }),
         productionApi.listWorkOrders({ status: 'PAUSED' }),
@@ -94,6 +102,9 @@ export default function Layout() {
       setPausedCount((pausedRes.data || []).length);
     } catch {
       setServerStatus('down');
+    } finally {
+      finished = true;
+      window.clearTimeout(slowTimer);
     }
   }, []);
 
@@ -158,13 +169,31 @@ export default function Layout() {
         </nav>
 
         <div className="sidebar-footer">
+          {user && (
+            <div className="sidebar-user-box">
+              <div className="sidebar-user-top">
+                <span className="sidebar-user-name">{user.displayName}</span>
+                <span className={`sidebar-role-badge ${isAdmin ? 'admin' : 'worker'}`}>
+                  {user.roleDescription}
+                </span>
+              </div>
+              <div className="sidebar-user-meta">
+                <span>@{user.username}</span>
+                <button type="button" className="sidebar-logout-btn" onClick={logout}>
+                  로그아웃
+                </button>
+              </div>
+            </div>
+          )}
           <span
             className={`health-dot ${serverStatus === 'up' ? 'up' : 'down'}`}
           />
           {serverStatus === 'up'
             ? 'API 서버 연결 정상'
             : serverStatus === 'checking'
-            ? 'API 연결 확인 중...'
+            ? slowCheck
+              ? '무료 서버 기동 대기 중...'
+              : 'API 연결 확인 중...'
             : 'API 서버 연결 안 됨'}
         </div>
       </aside>
