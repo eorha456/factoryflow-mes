@@ -3,11 +3,13 @@ package com.lgb.factoryflow.domain.partner.controller;
 import com.lgb.factoryflow.domain.partner.dto.PartnerResponse;
 import com.lgb.factoryflow.domain.partner.entity.PartnerType;
 import com.lgb.factoryflow.domain.partner.service.PartnerService;
+import com.lgb.factoryflow.global.security.WithSecurityConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -24,6 +26,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PartnerController.class)
+@WithSecurityConfig
+@WithMockUser(roles = "ADMIN")
 class PartnerControllerTest {
 
     @Autowired
