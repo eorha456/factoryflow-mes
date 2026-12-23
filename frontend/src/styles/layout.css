@@ -12,6 +12,10 @@
   flex-direction: column;
   padding: 20px 14px;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
 }
 
 .brand {
@@ -39,6 +43,8 @@
   flex-direction: column;
   gap: 6px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .nav-link {
@@ -93,6 +99,7 @@
 }
 
 .sidebar-footer {
+  flex-shrink: 0;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 12.5px;
@@ -163,13 +170,16 @@
   }
 
   .sidebar {
+    position: static;
     width: 100%;
+    height: auto;
     padding: 14px;
   }
 
   .nav-list {
     flex-direction: row;
     overflow-x: auto;
+    overflow-y: visible;
   }
 
   .content {
