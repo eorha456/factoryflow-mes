@@ -12,6 +12,7 @@ import {
   IconWarehouse,
 } from '../components/ui/Icons';
 import KpiCard from '../components/ui/KpiCard';
+import { DashboardSkeleton } from '../components/ui/Skeleton';
 import WeeklyProductionChart from '../components/ui/WeeklyProductionChart';
 import { useToast } from '../context/ToastContext';
 import { formatDateTime, formatNumber, formatTimeOnly, getTodayIso } from '../utils/format';
@@ -143,15 +144,15 @@ export default function DashboardPage() {
       )}
 
       {loading && !summary ? (
-        <div className="card">
-          <EmptyState loading message="대시보드 데이터를 불러오는 중입니다..." />
+        <>
           {slowLoading && (
-            <div className="cold-start-banner" style={{ marginTop: 12, marginBottom: 0 }}>
+            <div className="cold-start-banner" style={{ marginBottom: 16 }}>
               <strong>무료 클라우드 백엔드 서버가 절전 상태에서 깨어나는 중입니다.</strong>
               <span>최초 접속 시 최대 40~60초 정도 소요될 수 있으며, 잠시만 기다려 주시면 자동으로 표시됩니다.</span>
             </div>
           )}
-        </div>
+          <DashboardSkeleton />
+        </>
       ) : summary ? (
         <>
           <section className="kpi-grid">
@@ -227,12 +228,12 @@ export default function DashboardPage() {
                     <tbody>
                       {activeOrders.map((wo) => (
                         <tr key={wo.id} className={wo.status === 'PAUSED' ? 'row-paused' : ''}>
-                          <td className="col-nowrap" style={{ fontWeight: 700 }}>
+                          <td className="col-nowrap code-text" style={{ fontWeight: 700 }}>
                             {wo.orderNumber}
                           </td>
                           <td className="col-wrap">
                             <span style={{ fontWeight: 600 }}>{wo.itemName}</span>
-                            <div className="cell-sub">{wo.itemCode}</div>
+                            <div className="cell-sub code-text">{wo.itemCode}</div>
                           </td>
                           <td className="text-right col-nowrap">
                             <strong>{formatNumber(wo.producedGoodQuantity)}</strong> /{' '}
@@ -304,7 +305,7 @@ export default function DashboardPage() {
                     <tbody>
                       {summary.belowSafetyStockItems.map((inv) => (
                         <tr key={inv.itemId} className="row-warning">
-                          <td className="col-nowrap" style={{ fontWeight: 700 }}>
+                          <td className="col-nowrap code-text" style={{ fontWeight: 700 }}>
                             {inv.itemCode}
                           </td>
                           <td className="col-wrap" style={{ fontWeight: 600 }}>
@@ -318,17 +319,17 @@ export default function DashboardPage() {
                             </StatusBadge>
                           </td>
                           <td
-                            className="text-right col-nowrap"
-                            style={{ fontWeight: 800, color: '#b91c1c' }}
+                            className="text-right col-nowrap tabular-nums"
+                            style={{ fontWeight: 700, color: 'var(--danger)' }}
                           >
                             {formatNumber(inv.quantity)} {inv.unit}
                           </td>
-                          <td className="text-right col-nowrap">
+                          <td className="text-right col-nowrap tabular-nums">
                             {formatNumber(inv.safetyStock)} {inv.unit}
                           </td>
                           <td
-                            className="text-right col-nowrap"
-                            style={{ fontWeight: 800, color: '#b45309' }}
+                            className="text-right col-nowrap tabular-nums"
+                            style={{ fontWeight: 700, color: 'var(--warning)' }}
                           >
                             -{formatNumber(inv.safetyStock - inv.quantity)} {inv.unit}
                           </td>

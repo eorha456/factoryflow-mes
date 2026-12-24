@@ -3,6 +3,7 @@ import StatusBadge from '../StatusBadge';
 import EmptyState from '../ui/EmptyState';
 import { IconDownload, IconRefresh } from '../ui/Icons';
 import SearchSortBar from '../ui/SearchSortBar';
+import { TableSkeleton } from '../ui/Skeleton';
 import { useToast } from '../../context/ToastContext';
 import { downloadCsv } from '../../utils/csv';
 import { formatDateTime, formatNumber, getTodayIso } from '../../utils/format';
@@ -145,7 +146,20 @@ export default function InventoryStockTableCard({
       </div>
 
       {loading ? (
-        <EmptyState loading message="현재고 정보를 불러오는 중..." />
+        <TableSkeleton
+          rows={7}
+          label="현재고 정보를 불러오는 중"
+          columns={[
+            { label: '품목코드', width: 92 },
+            { label: '품목명', width: '76%' },
+            { label: '구분', variant: 'pill', width: 64 },
+            { label: '규격', width: '64%' },
+            { label: '현재고', width: 68, align: 'right' },
+            { label: '안전재고', width: 68, align: 'right' },
+            { label: '재고 상태', variant: 'pill', width: 68 },
+            { label: '최근 변동', width: 112 },
+          ]}
+        />
       ) : filteredInventories.length === 0 ? (
         <EmptyState message="조건에 해당하는 재고 정보가 없습니다." />
       ) : (
@@ -175,7 +189,7 @@ export default function InventoryStockTableCard({
                       : ''
                   }
                 >
-                  <td style={{ fontWeight: 700 }}>{inv.itemCode}</td>
+                  <td className="code-text" style={{ fontWeight: 700 }}>{inv.itemCode}</td>
                   <td style={{ fontWeight: 600 }}>{inv.itemName}</td>
                   <td>
                     <StatusBadge variant={inv.itemType === 'RAW_MATERIAL' ? 'warning' : 'info'}>
@@ -184,15 +198,15 @@ export default function InventoryStockTableCard({
                   </td>
                   <td>{inv.spec || '-'}</td>
                   <td
-                    className="text-right"
+                    className="text-right tabular-nums"
                     style={{
-                      fontWeight: 800,
-                      color: inv.belowSafetyStock && inv.active ? '#b91c1c' : '#0f172a',
+                      fontWeight: 700,
+                      color: inv.belowSafetyStock && inv.active ? 'var(--danger)' : 'var(--text)',
                     }}
                   >
                     {formatNumber(inv.quantity)} {inv.unit}
                   </td>
-                  <td className="text-right">
+                  <td className="text-right tabular-nums">
                     {formatNumber(inv.safetyStock)} {inv.unit}
                   </td>
                   <td>
@@ -204,7 +218,7 @@ export default function InventoryStockTableCard({
                       <StatusBadge variant="success">정상</StatusBadge>
                     )}
                   </td>
-                  <td>{formatDateTime(inv.updatedAt)}</td>
+                  <td className="tabular-nums">{formatDateTime(inv.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>

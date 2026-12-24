@@ -129,8 +129,24 @@ export default function Layout() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <h1 className="brand-title">FactoryFlow</h1>
-          <div className="brand-sub">골판지 상자 제조 Mini MES</div>
+          <div className="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M2 7H22M2 17H22M2 12C4 9.2 6 9.2 8 12C10 14.8 12 14.8 14 12C16 9.2 18 9.2 20 12C21 13.4 21.5 13.8 22 13.8"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+          <div className="brand-text">
+            <div className="brand-title-row">
+              <h1 className="brand-title">FactoryFlow</h1>
+              <span className="brand-tag">MES</span>
+            </div>
+            <div className="brand-sub">골판지 상자 제조 현장 관리</div>
+          </div>
         </div>
 
         <nav className="nav-list">
@@ -185,16 +201,20 @@ export default function Layout() {
               </div>
             </div>
           )}
-          <span
-            className={`health-dot ${serverStatus === 'up' ? 'up' : 'down'}`}
-          />
-          {serverStatus === 'up'
-            ? 'API 서버 연결 정상'
-            : serverStatus === 'checking'
-            ? slowCheck
-              ? '무료 서버 기동 대기 중...'
-              : 'API 연결 확인 중...'
-            : 'API 서버 연결 안 됨'}
+          <div className="health-row">
+            <span
+              className={`health-dot ${serverStatus === 'up' ? 'up' : 'down'}`}
+            />
+            <span>
+              {serverStatus === 'up'
+                ? 'API 서버 연결 정상'
+                : serverStatus === 'checking'
+                ? slowCheck
+                  ? '무료 서버 기동 대기 중...'
+                  : 'API 연결 확인 중...'
+                : 'API 서버 연결 안 됨'}
+            </span>
+          </div>
         </div>
       </aside>
 
@@ -208,11 +228,13 @@ export default function Layout() {
           <div className="topbar-actions">
             <button
               type="button"
-              className={`btn ${fieldMode ? 'btn-primary' : 'btn-secondary'}`}
+              className={`mode-toggle-btn${fieldMode ? ' active' : ''}`}
+              aria-pressed={fieldMode}
               onClick={() => setFieldMode((prev) => !prev)}
               title="태블릿·터치스크린 및 공장 현장 가독성을 위해 버튼 크기와 글꼴 대비를 키웁니다"
             >
-              <IconTouch size={16} />
+              <span className="mode-toggle-indicator" aria-hidden="true" />
+              <IconTouch size={15} />
               <span>{fieldMode ? '현장 터치 모드 ON' : '현장 터치 모드'}</span>
             </button>
           </div>
