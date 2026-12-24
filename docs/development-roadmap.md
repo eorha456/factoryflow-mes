@@ -56,9 +56,9 @@
 
 ---
 
-## Phase 6: 인증/보안 및 영구 무료 클라우드 실배포 (진행 중)
+## Phase 6: 인증/보안 및 영구 무료 클라우드 실배포 (트랙 A 완료)
 - **목표**: 포트폴리오 공개 및 실사용을 위한 보안 강화와 영구 무료 클라우드 실배포
-- **Phase 6-1: 인증(RBAC) & 트랙 A 영구 무료 배포 준비 (`Vercel + Render Free + TiDB Cloud Starter`)**
+- **Phase 6-1: 인증(RBAC) & 트랙 A 영구 무료 배포 (`Render Static Site + Render Free + TiDB Cloud Starter`)**
   - [x] 운영용 프로필(`application-prod.properties`) 및 환경변수 기반 동적 CORS 분리
   - [x] 클라우드 배포 패키징 (`Dockerfile` 512MB RAM 최적화, `.dockerignore`, `frontend/vercel.json`, `frontend/.env.example`)
   - [x] Spring Security 7 기반 Stateless JWT 인증 및 `ADMIN` / `WORKER` 권한 분리(RBAC) 구현 및 자동화 테스트
