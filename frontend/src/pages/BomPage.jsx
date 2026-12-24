@@ -4,6 +4,7 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
 import { IconRefresh } from '../components/ui/Icons';
 import SearchSortBar from '../components/ui/SearchSortBar';
+import { TableSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatNumber } from '../utils/format';
@@ -238,7 +239,18 @@ export default function BomPage() {
         </div>
 
         {loading ? (
-          <EmptyState loading message="BOM 목록을 불러오는 중..." />
+          <TableSkeleton
+            rows={6}
+            label="BOM 목록을 불러오는 중"
+            columns={[
+              { label: '완제품 코드', width: 96 },
+              { label: '완제품명', width: '74%' },
+              { label: '원재료 코드', width: 96 },
+              { label: '원재료명', width: '72%' },
+              { label: '단위당 소요량', width: 76, align: 'right' },
+              ...(isAdmin ? [{ label: '관리', variant: 'actions' }] : []),
+            ]}
+          />
         ) : filteredBoms.length === 0 ? (
           <EmptyState message="등록된 BOM이 없습니다. 완제품에 원재료를 연결하면 생산실적 등록 시 원재료가 자동 차감됩니다." />
         ) : (
@@ -257,9 +269,9 @@ export default function BomPage() {
               <tbody>
                 {filteredBoms.map((bom) => (
                   <tr key={bom.id}>
-                    <td style={{ fontWeight: 700 }}>{bom.finishedItemCode}</td>
+                    <td className="code-text" style={{ fontWeight: 700 }}>{bom.finishedItemCode}</td>
                     <td style={{ fontWeight: 600 }}>{bom.finishedItemName}</td>
-                    <td>{bom.rawMaterialCode}</td>
+                    <td className="code-text">{bom.rawMaterialCode}</td>
                     <td>{bom.rawMaterialName}</td>
                     <td className="text-right">
                       {editingBomId === bom.id ? (

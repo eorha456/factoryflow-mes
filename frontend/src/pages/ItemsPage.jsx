@@ -5,6 +5,7 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
 import { IconRefresh } from '../components/ui/Icons';
 import SearchSortBar from '../components/ui/SearchSortBar';
+import { TableSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatNumber, notifyDataChanged } from '../utils/format';
@@ -301,7 +302,20 @@ export default function ItemsPage() {
         </div>
 
         {loading ? (
-          <EmptyState loading message="품목 목록을 불러오는 중..." />
+          <TableSkeleton
+            rows={7}
+            label="품목 목록을 불러오는 중"
+            columns={[
+              { label: '품목코드', width: 92 },
+              { label: '품목명', width: '76%' },
+              { label: '구분', variant: 'pill', width: 64 },
+              { label: '규격', width: '62%' },
+              { label: '단위', width: 40 },
+              { label: '안전재고', width: 64, align: 'right' },
+              { label: '상태', variant: 'pill', width: 52 },
+              ...(isAdmin ? [{ label: '관리', variant: 'actions' }] : []),
+            ]}
+          />
         ) : filteredItems.length === 0 ? (
           <EmptyState message="조건에 맞는 품목이 없습니다." />
         ) : (
@@ -322,7 +336,7 @@ export default function ItemsPage() {
               <tbody>
                 {filteredItems.map((item) => (
                   <tr key={item.id} className={!item.active ? 'row-inactive' : ''}>
-                    <td style={{ fontWeight: 700 }}>{item.itemCode}</td>
+                    <td className="code-text" style={{ fontWeight: 700 }}>{item.itemCode}</td>
                     <td style={{ fontWeight: 600 }}>{item.itemName}</td>
                     <td>
                       <StatusBadge variant={item.itemType === 'RAW_MATERIAL' ? 'warning' : 'info'}>

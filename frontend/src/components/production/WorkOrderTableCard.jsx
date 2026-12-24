@@ -3,6 +3,7 @@ import StatusBadge, { workOrderStatusVariant } from '../StatusBadge';
 import EmptyState from '../ui/EmptyState';
 import { IconPause, IconPlay, IconRefresh } from '../ui/Icons';
 import SearchSortBar from '../ui/SearchSortBar';
+import { TableSkeleton } from '../ui/Skeleton';
 import { formatDateTime, formatNumber } from '../../utils/format';
 
 const SORT_OPTIONS = [
@@ -63,7 +64,7 @@ export default function WorkOrderTableCard({
         <SearchSortBar
           search={search}
           onSearchChange={setSearch}
-          searchPlaceholder="지시번호·품목코드·완제품명 검색"
+          searchPlaceholder="지시번호·품목·완제품 검색"
           sortValue={sortBy}
           onSortChange={setSortBy}
           sortOptions={SORT_OPTIONS}
@@ -89,7 +90,21 @@ export default function WorkOrderTableCard({
       </div>
 
       {loading ? (
-        <EmptyState loading message="작업지시 목록을 불러오는 중..." />
+        <TableSkeleton
+          rows={6}
+          label="작업지시 목록을 불러오는 중"
+          columns={[
+            { label: '지시번호', width: 98 },
+            { label: '완제품', variant: 'double' },
+            { label: '예정일', width: 88 },
+            { label: '목표', width: 58, align: 'right' },
+            { label: '누적 양품', width: 62, align: 'right' },
+            { label: '누적 불량', width: 62, align: 'right' },
+            { label: '진행률', variant: 'progress' },
+            { label: '상태', variant: 'pill', width: 64 },
+            { label: '작업 처리', variant: 'actions' },
+          ]}
+        />
       ) : filteredWorkOrders.length === 0 ? (
         <EmptyState message="조건에 해당하는 작업지시가 없습니다." />
       ) : (
@@ -118,20 +133,31 @@ export default function WorkOrderTableCard({
                   wo.producedDefectQuantity === 0;
                 return (
                   <tr key={wo.id} className={isPaused ? 'row-paused' : ''}>
-                    <td style={{ fontWeight: 700 }}>{wo.orderNumber}</td>
+                    <td className="code-text" style={{ fontWeight: 700 }}>{wo.orderNumber}</td>
                     <td>
-                      [{wo.itemCode}] {wo.itemName}
+                      <div>
+                        <span className="code-text" style={{ color: 'var(--text-muted)' }}>
+                          {wo.itemCode}
+                        </span>{' '}
+                        {wo.itemName}
+                      </div>
+                      {isPaused && wo.pauseReason && (
+                        <div className="pause-meta">
+                          사유: {wo.pauseReason}
+                          {wo.pausedAt ? ` · ${formatDateTime(wo.pausedAt)}` : ''}
+                        </div>
+                      )}
                     </td>
-                    <td>{wo.plannedDate}</td>
-                    <td className="text-right">
+                    <td className="tabular-nums">{wo.plannedDate}</td>
+                    <td className="text-right tabular-nums">
                       {formatNumber(wo.targetQuantity)} {wo.unit}
                     </td>
-                    <td className="text-right" style={{ fontWeight: 700, color: '#15803d' }}>
+                    <td className="text-right tabular-nums" style={{ fontWeight: 700, color: 'var(--success)' }}>
                       {formatNumber(wo.producedGoodQuantity)}
                     </td>
                     <td
-                      className="text-right"
-                      style={{ color: wo.producedDefectQuantity > 0 ? '#b91c1c' : '#64748b' }}
+                      className="text-right tabular-nums"
+                      style={{ color: wo.producedDefectQuantity > 0 ? 'var(--danger)' : 'var(--text-subtle)' }}
                     >
                       {formatNumber(wo.producedDefectQuantity)}
                     </td>
@@ -143,7 +169,7 @@ export default function WorkOrderTableCard({
                             style={{ width: `${Math.min(wo.progressRate, 100)}%` }}
                           />
                         </div>
-                        <span>{wo.progressRate.toFixed(1)}%</span>
+                        <span className="tabular-nums">{wo.progressRate.toFixed(1)}%</span>
                       </div>
                     </td>
                     <td>
@@ -151,12 +177,6 @@ export default function WorkOrderTableCard({
                         {isPaused && <IconPause size={12} />}
                         {wo.statusDescription}
                       </StatusBadge>
-                      {isPaused && wo.pauseReason && (
-                        <div className="pause-meta">
-                          {wo.pauseReason}
-                          {wo.pausedAt ? ` · ${formatDateTime(wo.pausedAt)}` : ''}
-                        </div>
-                      )}
                     </td>
                     <td>
                       <div className="inline-actions">

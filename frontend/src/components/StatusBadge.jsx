@@ -1,5 +1,10 @@
 export default function StatusBadge({ variant = 'neutral', children }) {
-  return <span className={`badge badge-${variant}`}>{children}</span>;
+  return (
+    <span className={`badge badge-${variant}`}>
+      <span className="badge-dot" aria-hidden="true" />
+      {children}
+    </span>
+  );
 }
 
 export function workOrderStatusVariant(status) {

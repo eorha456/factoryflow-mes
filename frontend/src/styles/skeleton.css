@@ -1,0 +1,93 @@
+/* Skeleton Loading UI */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-block {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-pill {
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-circle {
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.skeleton-align-right {
+  margin-left: auto;
+}
+
+/* Dashboard KPI Skeleton */
+.skeleton-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Dashboard 7-day Chart Skeleton */
+.skeleton-trend-col {
+  pointer-events: none;
+  cursor: default;
+}
+
+.skeleton-trend-bar-track {
+  width: 100%;
+  max-width: 44px;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* Table Skeleton */
+.skeleton-table td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.skeleton-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.skeleton-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+    background: var(--skeleton-base);
+  }
+}

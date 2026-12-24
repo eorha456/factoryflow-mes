@@ -5,6 +5,7 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
 import { IconRefresh } from '../components/ui/Icons';
 import SearchSortBar from '../components/ui/SearchSortBar';
+import { TableSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -287,7 +288,20 @@ export default function PartnersPage() {
         </div>
 
         {loading ? (
-          <EmptyState loading message="거래처 목록을 불러오는 중..." />
+          <TableSkeleton
+            rows={6}
+            label="거래처 목록을 불러오는 중"
+            columns={[
+              { label: '거래처 코드', width: 94 },
+              { label: '거래처명', width: '72%' },
+              { label: '구분', variant: 'pill', width: 62 },
+              { label: '사업자번호', width: 108 },
+              { label: '연락처', width: 104 },
+              { label: '주소', width: '80%' },
+              { label: '상태', variant: 'pill', width: 52 },
+              ...(isAdmin ? [{ label: '관리', variant: 'actions' }] : []),
+            ]}
+          />
         ) : filteredPartners.length === 0 ? (
           <EmptyState message="조건에 맞는 거래처가 없습니다." />
         ) : (
@@ -308,7 +322,7 @@ export default function PartnersPage() {
               <tbody>
                 {filteredPartners.map((p) => (
                   <tr key={p.id} className={!p.active ? 'row-inactive' : ''}>
-                    <td style={{ fontWeight: 700 }}>{p.partnerCode}</td>
+                    <td className="code-text" style={{ fontWeight: 700 }}>{p.partnerCode}</td>
                     <td style={{ fontWeight: 600 }}>{p.partnerName}</td>
                     <td>
                       <StatusBadge

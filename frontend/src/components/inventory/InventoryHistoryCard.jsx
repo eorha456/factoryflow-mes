@@ -187,10 +187,10 @@ export default function InventoryHistoryCard({
           <span>
             조회 건수: <strong>{formatNumber(filteredHistories.length)}건</strong>
           </span>
-          <span style={{ color: '#15803d' }}>
+          <span style={{ color: 'var(--success)' }}>
             증가 합계: <strong>+{formatNumber(historySummary.totalIncrease)}</strong>
           </span>
-          <span style={{ color: '#b91c1c' }}>
+          <span style={{ color: 'var(--danger)' }}>
             차감 합계: <strong>-{formatNumber(historySummary.totalDecrease)}</strong>
           </span>
         </div>
@@ -223,15 +223,18 @@ export default function InventoryHistoryCard({
                     </StatusBadge>
                   </td>
                   <td>
-                    [{h.itemCode}] {h.itemName}
+                    <span className="code-text" style={{ color: 'var(--text-muted)' }}>
+                      {h.itemCode}
+                    </span>{' '}
+                    {h.itemName}
                   </td>
                   <td>{h.partnerName || '-'}</td>
                   <td className="text-right">{formatNumber(h.beforeQuantity)}</td>
                   <td
-                    className="text-right"
+                    className="text-right tabular-nums"
                     style={{
-                      fontWeight: 800,
-                      color: h.changeQuantity >= 0 ? '#15803d' : '#b91c1c',
+                      fontWeight: 700,
+                      color: h.changeQuantity >= 0 ? 'var(--success)' : 'var(--danger)',
                     }}
                   >
                     {h.changeQuantity >= 0 ? '+' : ''}

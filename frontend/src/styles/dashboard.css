@@ -3,22 +3,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
-  padding: 14px 18px;
-  margin-bottom: 18px;
+  padding: 11px 16px;
+  margin-bottom: 16px;
   border-radius: var(--radius);
-  background: #fef2f2;
-  border: 1.5px solid #fca5a5;
-  color: #991b1b;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-left: 3px solid var(--danger-solid);
+  color: var(--danger);
 }
 
 .anomaly-banner-main {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 14.5px;
+  gap: 9px;
+  font-weight: 600;
+  font-size: 13.5px;
 }
 
 .anomaly-banner-actions {
@@ -27,39 +28,36 @@
   flex-wrap: wrap;
 }
 
-/* KPI Cards */
+/* KPI Strip (flat industrial instrument cells with thin top indicator) */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .kpi-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--border);
+  border-top: 3px solid var(--border-strong);
   border-radius: var(--radius);
-  padding: 18px 20px;
-  box-shadow: var(--shadow);
+  padding: 15px 17px;
 }
 
 .kpi-tone-primary {
-  border-left-color: var(--primary);
+  border-top-color: var(--accent);
 }
 
 .kpi-tone-success {
-  border-left-color: var(--success);
+  border-top-color: var(--success-solid);
 }
 
 .kpi-tone-warning {
-  border-left-color: var(--warning);
-  background-color: #fffdf5;
+  border-top-color: var(--warning-solid);
 }
 
 .kpi-tone-danger {
-  border-left-color: var(--danger-solid);
-  background-color: #fff8f8;
+  border-top-color: var(--danger-solid);
 }
 
 .kpi-top {
@@ -70,47 +68,42 @@
 }
 
 .kpi-label {
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--text-muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .kpi-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--neutral-bg);
-  color: var(--neutral);
+  color: var(--text-subtle);
 }
 
 .kpi-icon-primary {
-  background: var(--info-bg);
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .kpi-icon-danger {
-  background: var(--danger-bg);
-  color: var(--danger);
+  color: var(--danger-solid);
 }
 
 .kpi-icon-warning {
-  background: var(--warning-bg);
-  color: var(--warning);
+  color: var(--warning-solid);
 }
 
 .kpi-icon-success {
-  background: var(--success-bg);
-  color: var(--success);
+  color: var(--success-solid);
 }
 
 .kpi-value {
   font-size: var(--font-kpi);
-  font-weight: 800;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   margin-top: 8px;
   color: var(--text);
+  line-height: 1.15;
 }
 
 .kpi-value.danger {
@@ -118,11 +111,11 @@
 }
 
 .kpi-value.primary {
-  color: var(--primary);
+  color: var(--text);
 }
 
 .kpi-sub {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-top: 6px;
 }
@@ -151,11 +144,11 @@
 .dashboard-table td.col-wrap {
   white-space: normal;
   word-break: keep-all;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .dashboard-table .col-progress {
-  width: 160px;
+  width: 156px;
 }
 
 .cell-sub {
@@ -172,15 +165,15 @@
 }
 
 .pause-reason-text {
-  font-size: 13px;
-  font-weight: 700;
-  color: #b45309;
-  line-height: 1.4;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--warning);
+  line-height: 1.35;
 }
 
-/* 7-Day Production Trend Chart */
+/* 7-Day Production Baseline Bar Chart */
 .chart-subtitle {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   font-size: 12.5px;
   color: var(--text-muted);
 }
@@ -190,7 +183,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -204,108 +197,110 @@
 .legend-dot {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 2px;
   display: inline-block;
 }
 
 .legend-dot.good {
-  background-color: #16a34a;
+  background-color: var(--success-solid);
 }
 
 .legend-dot.defect {
-  background-color: #ef4444;
+  background-color: var(--danger-solid);
 }
 
 .chart-summary-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #f1f5f9;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .trend-chart-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 8px;
+  gap: 8px;
+  padding-top: 10px;
+  border-bottom: 1px solid var(--border-strong);
+  align-items: end;
 }
 
 .trend-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 8px 10px;
-  border-radius: 10px;
-  border: 1.5px solid #e2e8f0;
-  background: #f8fafc;
+  padding: 8px 6px 10px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
   font-family: inherit;
   color: var(--text);
 }
 
 .trend-col:hover {
-  border-color: #93c5fd;
-  background: #eff6ff;
-  transform: translateY(-2px);
+  background: var(--surface-subtle);
+  border-color: var(--border);
 }
 
 .trend-col.active {
-  border-color: var(--primary);
-  background: #eff6ff;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .trend-top-meta {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 10px;
-  min-height: 40px;
+  gap: 3px;
+  margin-bottom: 8px;
+  min-height: 36px;
 }
 
 .trend-total-num {
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 
 .trend-rate-pill {
   font-size: 11px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 999px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 3px;
   white-space: nowrap;
 }
 
 .trend-rate-pill.normal {
-  background: #dcfce7;
-  color: #15803d;
+  color: var(--success);
+  background: var(--success-bg);
 }
 
 .trend-rate-pill.danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  color: var(--danger);
+  background: var(--danger-bg);
 }
 
 .trend-rate-pill.empty {
-  background: #e2e8f0;
-  color: #64748b;
+  color: var(--text-subtle);
+  background: transparent;
 }
 
 .trend-bar-track {
   width: 100%;
-  max-width: 46px;
+  max-width: 44px;
   height: 120px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: #e2e8f0;
-  border-radius: 8px;
-  overflow: hidden;
-  padding: 3px;
 }
 
 .trend-bar-stack {
@@ -313,34 +308,34 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  border-radius: 6px;
+  border-radius: 2px 2px 0 0;
   overflow: hidden;
-  min-height: 8px;
+  min-height: 6px;
 }
 
 .trend-bar-defect {
   width: 100%;
-  background: #ef4444;
+  background: var(--danger-solid);
   flex-shrink: 0;
 }
 
 .trend-bar-good {
   width: 100%;
-  background: #16a34a;
+  background: var(--success-solid);
   flex: 1;
 }
 
 .trend-bar-zero {
   width: 100%;
-  height: 4px;
-  border-radius: 4px;
-  background: #cbd5e1;
+  height: 2px;
+  background: var(--border-strong);
 }
 
 .trend-date-label {
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   white-space: nowrap;
 }
@@ -348,17 +343,26 @@
 .trend-sub-qty {
   margin-top: 2px;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
-@media (max-width: 960px) {
-  .trend-chart-grid {
-    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+@media (max-width: 1100px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 768px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trend-chart-grid {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  }
+
   .dashboard-table-wrap {
     overflow-x: auto;
   }
