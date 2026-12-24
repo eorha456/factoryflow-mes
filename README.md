@@ -72,13 +72,30 @@ TiDB Cloud Starter / MySQL 8.0 호환 (8개 테이블)
 
 ## 4. 트러블슈팅 & 설계 결정
 
-| 주제 | 문제 → 원인 → 해결 |
-| --- | --- |
-| **`ENUM` 컬럼 확장 오류** | `PAUSED` 추가 시 `Data truncated` → Hibernate가 `ENUM`으로 생성해 `ddl-auto=update`가 확장 못 함 → `columnDefinition = "varchar(30)"` 명시 및 비파괴 `ALTER TABLE` 마이그레이션 |
-| **미존재 경로 `500` 응답** | Spring Boot 4에서 `/` 접근 시 `NoResourceFoundException`이 전역 `Exception` 핸들러로 빠짐 → `404`/`405` 전용 핸들러 분리 및 [`HealthControllerTest`](src/test/java/com/lgb/factoryflow/global/HealthControllerTest.java) 회귀 검증 |
-| **해외 컨테이너 날짜 오차** | UTC 기본 시간대로 일일 집계(`LocalDate.now()`)가 어긋나는 문제 → `Dockerfile`에 `-Duser.timezone=Asia/Seoul` 고정 |
-| **커넥션 점유 & 동시성** | `spring.jpa.open-in-view=false`로 커넥션 조기 반환, 조회(`readOnly = true`)/변경 트랜잭션 분리, `@Version` 낙관적 락 적용 |
-| **UI 디자인 토큰 분리** | 외부 UI 라이브러리 없이 `tokens.css`(Kraft & Steel)로 색상·반경·스켈레톤 변수를 일원화, `tabular-nums`·고정폭 코드·가로 액션 배치로 표 밀도 개선 |
+### `ENUM` 컬럼 확장 오류
+- **문제**: `WorkOrderStatus`에 `PAUSED` 추가 시 `Data truncated for column 'status'` 오류 발생
+- **원인**: Hibernate가 `@Enumerated(EnumType.STRING)`을 MySQL `ENUM`으로 생성해 `ddl-auto=update`가 기존 목록을 확장하지 못함
+- **해결**: `columnDefinition = "varchar(30)"` 명시 및 비파괴 `ALTER TABLE` 마이그레이션 적용
+
+### 미존재 경로 `500` 응답
+- **문제**: Spring Boot 4에서 백엔드 루트(`/`) 등 미등록 경로 요청 시 `404`가 아닌 `500` 반환
+- **원인**: `NoResourceFoundException`이 전역 `Exception` 핸들러로 폴백됨
+- **해결**: `404`/`405` 전용 핸들러 분리 및 [`HealthControllerTest`](src/test/java/com/lgb/factoryflow/global/HealthControllerTest.java) 회귀 검증 추가
+
+### 해외 컨테이너 날짜 오차
+- **문제**: 해외 리전 배포 시 일일 생산 집계(`LocalDate.now()`) 날짜가 한국 시간과 어긋남
+- **원인**: 컨테이너 기본 시간대가 UTC로 설정되어 있음
+- **해결**: `Dockerfile`에 `-Duser.timezone=Asia/Seoul` 고정
+
+### 커넥션 점유 & 동시성
+- **문제**: 요청 처리 중 DB 커넥션 장기 점유 및 동시 수정 시 재고 덮어쓰기 위험
+- **원인**: 기본 OSIV 활성화 및 동시 업데이트 충돌 제어 부재
+- **해결**: `spring.jpa.open-in-view=false` 적용, 조회(`readOnly = true`)/변경 트랜잭션 분리, `Inventory`·`WorkOrder`에 `@Version` 낙관적 락 적용
+
+### UI 디자인 토큰 분리
+- **문제**: 스타일 파일 곳곳에 하드코딩된 색상과 기본 템플릿 느낌으로 일관성·유지보수성 저하
+- **원인**: 공통 시맨틱 컬러·반경·스켈레톤 변수 체계 부재
+- **해결**: 외부 UI 라이브러리 없이 `tokens.css`(Kraft & Steel)로 변수를 일원화하고 `tabular-nums`·고정폭 코드·가로 액션 배치로 표 밀도 개선
 
 ---
 
