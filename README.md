@@ -118,4 +118,4 @@ npm run dev
 ```
 
 - 시연 데이터: [`docs/sample-data.sql`](docs/sample-data.sql) (안전재고 미만 3건, 일시정지 2건, 5대 상태 작업지시 8건 등)
-- 배포·설계 문서: [`docs/deployment-guide.md`](docs/deployment-guide.md) · [`docs/project-overview.md`](docs/project-overview.md) · [`docs/requirements.md`](docs/requirements.md) · [`docs/development-roadmap.md`](docs/development-roadmap.md) · [`AGENTS.md`](AGENTS.md)
+- 배포·설계 문서: [`docs/deployment-guide.md`](docs/deployment-guide.md) · [`docs/project-overview.md`](docs/project-overview.md) · [`docs/requirements.md`](docs/requirements.md) · [`docs/development-roadmap.md`](docs/development-roadmap.md)

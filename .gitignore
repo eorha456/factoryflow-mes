@@ -38,6 +38,7 @@ out/
 
 ### FactoryFlow - Local Config & Logs ###
 application-local.properties
+AGENTS.md
 *.log
 
 ### Frontend (React / Vite) & Env ###
