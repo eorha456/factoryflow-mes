@@ -5,7 +5,7 @@
 - **개발 기간**: 2026.11 ~ 2026.12
 - **실배포 주소**: https://factoryflow-web.onrender.com *(무료 서버 특성상 첫 접속 시 30~50초 정도 로딩이 소요될 수 있습니다.)*
 
-[![CI](https://github.com/eorha456-bot/factoryflow-mes/actions/workflows/ci.yml/badge.svg)](https://github.com/eorha456-bot/factoryflow-mes/actions/workflows/ci.yml)
+[![CI](https://github.com/eorha456/factoryflow-mes/actions/workflows/ci.yml/badge.svg)](https://github.com/eorha456/factoryflow-mes/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-factoryflow--web.onrender.com-232629?logo=render&logoColor=white)](https://factoryflow-web.onrender.com)
 ![Tests](https://img.shields.io/badge/Tests-64_Passed-166534)
 ![Stack](https://img.shields.io/badge/Java_25_|_Spring_Boot_4.2_|_React_19-b07d46)

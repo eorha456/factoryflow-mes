@@ -64,7 +64,7 @@
 프로젝트 루트의 `Dockerfile`은 **Java 25 멀티 스테이지 빌드**, **한국 표준시(`Asia/Seoul`)**, 그리고 **512MB RAM OOM 방지 JVM 튜닝(`-XX:MaxRAMPercentage=55.0 -XX:+UseSerialGC`)**이 이미 적용되어 있습니다.
 
 ### 서비스 생성 설정
-- **New + → Web Service** → GitHub 저장소 `eorha456-bot/factoryflow-mes` 연결
+- **New + → Web Service** → GitHub 저장소 `eorha456/factoryflow-mes` 연결
 - **Branch**: `main`
 - **Root Directory**: `.` (비워 두거나 루트 그대로)
 - **Language / Runtime**: `Docker` (루트 `Dockerfile` 자동 감지)
@@ -97,7 +97,7 @@
 
 ## 5. 3단계: 프론트엔드 배포 (Render Static Site — 같은 Render 계정에서 영구 무료)
 
-1. 같은 Render 대시보드에서 **New + → Static Site** → GitHub 저장소 `eorha456-bot/factoryflow-mes` 선택
+1. 같은 Render 대시보드에서 **New + → Static Site** → GitHub 저장소 `eorha456/factoryflow-mes` 선택
 2. 빌드 설정 입력:
    - **Name**: `factoryflow-web` (원하는 이름)
    - **Branch**: `main`
